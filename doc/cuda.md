@@ -4,7 +4,7 @@ This guide explains how to install `vibeferg`, the GPU executable in this fork, 
 
 ## Installing a prebuilt release
 
-Each [release](https://github.com/JohannesDav/vibefer/releases/latest) has a zip for Linux and one for Windows, both for x86-64. Each contains the executable and its `app_info.xml`, ready to copy into BOINC. The Linux build runs on distributions with glibc 2.31 or newer, such as Ubuntu 20.04 or Debian 11 and later. The Windows build was tested on Windows 11 and should also run on 64-bit Windows 10. Both need an NVIDIA GPU with its driver, and BOINC attached to PrimeGrid.
+Each [release](https://github.com/JohannesDav/vibefer/releases/latest) has a zip for Linux and one for Windows, both for x86-64. Each contains the executable and its `app_info.xml`, ready to copy into BOINC. The Linux build runs on distributions with glibc 2.31 or newer, such as Ubuntu 20.04 or Debian 11 and later. The Windows build was tested on Windows 11 and should also run on 64-bit Windows 10. Both need an NVIDIA GPU with its driver, and BOINC attached to PrimeGrid. For best performance, especially on newer GPUs, use a recent driver.
 
 > [!IMPORTANT]
 > With this `app_info.xml`, BOINC only runs the GFN applications it lists. Other PrimeGrid subprojects, such as CPU work, stop on this computer until you remove it. Any unfinished PrimeGrid tasks on this computer may also be lost when you switch.
