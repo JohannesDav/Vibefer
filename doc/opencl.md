@@ -13,7 +13,7 @@ To build `vibeferg`, you need:
 - An OpenCL loader with its development files. The OpenCL headers are included in this repository.
 - The BOINC application libraries (`libboinc_api.a`, `libboinc_opencl.a` and `libboinc.a`), unless you build without BOINC support. Ubuntu’s `libboinc-app-dev` package includes them, or you can build them from the [BOINC source](https://github.com/BOINC/boinc).
 
-To run it, the computer only needs an NVIDIA driver, which provides OpenCL.
+To run it, the computer only needs an NVIDIA driver, which provides OpenCL. For best performance, especially on newer GPUs, use a recent driver.
 
 ## Building
 
