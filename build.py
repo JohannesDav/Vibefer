@@ -98,7 +98,7 @@ def main():
         "-std=c++17",
         "-O3",
         "-pthread",
-        *(["-DNOMINMAX"] if WINDOWS else ["-D_GNU_SOURCE"]),
+        *(["-DNOMINMAX", "-DGMP_STATICLIB"] if WINDOWS else ["-D_GNU_SOURCE"]),
         "-DGPU",
         "-DGENEFER_GENERAL_CUDA",
         "-DGENEFER_GENERAL_PACKED",
