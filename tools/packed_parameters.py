@@ -194,7 +194,9 @@ def parameters(
         )
         rows.append((bm, epm, mat))
         redbounds.append(str(total / Fraction(a * R)))
-    scale = [[iv[f] * (dup + 1) % p[f] for f in range(K)] for dup in [0, 1]]
+    # Fold the inverse NTT factor 2R/N into both squaring scales only.
+    normalized = [i * 2 * R * pow(N, -1, a) % a for i, a in zip(iv, p)]
+    scale = [normalized, [2 * v % a for v, a in zip(normalized, p)]]
     vals = [
         p,
         [pow(a, -1, R) for a in p],
@@ -209,6 +211,8 @@ def parameters(
         [v[0] for v in rows],
         [v[1] for v in rows],
         [v[2] for v in rows],
+        iv,
+        [i * R // a for i, a in zip(iv, p)],
     ]
     quant = [qi, qw, qpi, qpw, [x % 2**64 for x in ti], tw, tpi % 2**64, tpw]
     return dict(
@@ -332,7 +336,6 @@ def outer_source(outer):
     forward += [
         "forward_4o(pq,(sz_t)1<<lm,zo,PG_CHUNK,&Zi[PG_CHUNK*4*threadIdx],w,sj);",
         "}",
-        "/* @G_PACKED_NORM@ */",
     ]
     backward = [
         "__kernel __attribute__((reqd_work_group_size(PG_OUTER_THREADS,1,1)))",
@@ -350,7 +353,6 @@ def outer_source(outer):
         "barrier(CLK_LOCAL_MEM_FENCE); VTYPE v[4];",
         f"_loadl(4,v,&Z[i],{B}*PG_CHUNK);",
         "_backward4_0(pq,g_b0[lid],v);",
-        "for(int k=0;k<4;++k)v[k]=lscalar4(fold24(v[k],pq.s0),g_packed_norm[lid],pq);",
         f"_storeg(4,zo,{B}<<lm,v);",
         "}",
     ]
@@ -479,7 +481,6 @@ def program(
                 im=i * R % p,
                 si=si * R % p,
                 isi=i * si * R % p,
-                norm=2 * R * R * pow(N, -1, p) % p,
             )
         )
     for name, typ, keys in [
@@ -504,12 +505,6 @@ def program(
             + "};"
         )
         source = source.replace("/* @" + name.upper() + "@ */", declaration)
-    source = source.replace(
-        "/* @G_PACKED_NORM@ */",
-        "__constant uint g_packed_norm[PG_K]="
-        + uint_array([c["norm"] for c in constants])
-        + ";",
-    )
     # Division visits one 32-bit word per radix digit even when a small base
     # needs fewer CRT words. Pad both the temporary and its constants equally.
     limbs = max(pack, (fields * prime_bits + 31) // 32 + 1)
@@ -554,6 +549,7 @@ def program(
     uint p[PG_K], pinv[PG_K], scale[2][PG_K], scaleq[2][PG_K],
          h[PG_K], hq[PG_K], binv[PG_K], binvq[PG_K], b[PG_K], bq[PG_K];
     int bm[PG_K], epm[PG_K], matrix[PG_K][PG_K];
+    uint decode[PG_K], decodeq[PG_K];
 } PgParam;
 typedef struct {
     int qi[PG_K], qw[PG_K], qpi, qpw;

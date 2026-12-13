@@ -40,7 +40,7 @@ __kernel void packed_decode(__global const uint *state, __global int *digits, __
         uint p = pg_cp.p[f], input = state[f * N_SZ + j];
         if (input >= p)
             atomic_or(error, 32u);
-        uint u = pg_shoup(input, pg_cp.scale[0][f], pg_cp.scaleq[0][f], p);
+        uint u = pg_shoup(input, pg_cp.decode[f], pg_cp.decodeq[f], p);
         t[f] = u > p / 2 ? (int)((long)u - p) : (int)u;
         total += t[f];
     }

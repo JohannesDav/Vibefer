@@ -1525,7 +1525,6 @@ packed_forward(__global VTYPE *restrict const zg, __global const root_word_t *re
     forward_4(pq, 4 * PG_CHUNK, &Zi[PG_CHUNK * k4], w, sj / 4);
     forward_4o(pq, (sz_t)1 << lm, zo, PG_CHUNK, &Zi[PG_CHUNK * 4 * threadIdx], w, sj);
 }
-/* @G_PACKED_NORM@ */
 
 __kernel __attribute__((reqd_work_group_size(PG_OUTER_THREADS, 1, 1))) void
 packed_backward(__global VTYPE *restrict const zg, __global const root_word_t *restrict const wg) {
@@ -1541,8 +1540,6 @@ packed_backward(__global VTYPE *restrict const zg, __global const root_word_t *r
     VTYPE v[4];
     _loadl(4, v, &Z[i], 16 * PG_CHUNK);
     _backward4_0(pq, g_b0[lid], v);
-    for (int k = 0; k < 4; ++k)
-        v[k] = lscalar4(fold24(v[k], pq.s0), g_packed_norm[lid], pq);
     _storeg(4, zo, 16 << lm, v);
 }
 #if !defined(PG_INNER_BLOCKS)

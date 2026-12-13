@@ -92,6 +92,15 @@ for case, a, b in zip(cases, actual, expected):
     if b is None:
         continue
     accepted += 1
+    # Only the two squaring scales undo the inverse NTT factor N/(2R).
+    R = 1 << 32
+    scale, scaleq = b["params"][2:4]
+    decode, decodeq = b["params"][13:15]
+    for j, p in enumerate(b["params"][0]):
+        assert decode[j] == a["iv"][j] and decodeq[j] == decode[j] * R // p
+        for d in (0, 1):
+            assert scale[d][j] * case[1] % p == (d + 1) * 2 * R * decode[j] % p
+            assert scaleq[d][j] == scale[d][j] * R // p
     for name in ["B", "P", "EP", "Tmax", "groups", "H", "iv", "E"]:
         assert a[name] == b[name], (case, name)
     assert Fraction(a["e"]) == b["e"], case

@@ -1,4 +1,6 @@
 
+// For any uint x (including lazy inverse NTT output), q = floor(w*2^32/p)
+// makes mul_hi(x,q) at most one below floor(x*w/p). Thus y < 2p < 2^32.
 INLINE uint pg_shoup(uint x, uint w, uint q, uint p) {
     uint y = x * w - mul_hi(x, q) * p;
     return y >= p ? y - p : y;
