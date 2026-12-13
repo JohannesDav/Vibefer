@@ -25,18 +25,24 @@ int main() {
         known.memory_bytes = 8 * gib;
         choices = profiles_for(known, 19);
         expect(choices.front()->memory_gib == 8, "8GB device must use its own tested settings");
-        known.name = "NVIDIA GeForce RTX 3060";
-        known.memory_bytes = 12 * gib;
-        known.arch = architecture::ampere;
-        choices = profiles_for(known, 16, 620000000);
-        expect(choices.front()->kind == implementation::three_prime,
-               "Frontier calibration must retain the selected three-prime profile");
-        choices = profiles_for(known, 16, 2046);
-        expect(!choices.empty() && choices.front()->kind == implementation::packed,
-               "Small bases must reach optimized two-prime/packed arithmetic");
-        for (const auto *profile : choices)
-            expect(profile->kind != implementation::three_prime,
-                   "A three-prime profile must not override upstream's two-prime range");
+        unsigned three_prime_profiles = 0;
+        for (const auto &entry : embedded::device_profiles) {
+            if (entry.kind != implementation::three_prime) continue;
+            known.name = entry.name;
+            known.memory_bytes = uint64_t(entry.memory_gib) * gib;
+            known.arch = entry.arch;
+            choices = profiles_for(known, entry.exponent);
+            expect(!choices.empty() && choices.front() == &entry,
+                   "Model routing must retain the calibrated three-prime profile");
+            choices = profiles_for(known, entry.exponent, 2046);
+            expect(!choices.empty() && choices.front()->kind == implementation::packed,
+                   "Small bases must reach optimized two-prime/packed arithmetic");
+            for (const auto *profile : choices)
+                expect(profile->kind != implementation::three_prime,
+                       "A three-prime profile must not override upstream's two-prime range");
+            ++three_prime_profiles;
+        }
+        expect(three_prime_profiles > 0, "Three-prime routing cases must be exercised");
         known.name = "NVIDIA GeForce RTX 5080";
         known.memory_bytes = 15 * gib + gib / 2;
         known.arch = architecture::blackwell;
