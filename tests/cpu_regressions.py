@@ -79,8 +79,9 @@ def numeric_options(executable, root):
         work = root / f"threads-option-{index}"
         work.mkdir()
         # The thread pool spin-waits, so a full calculation oversubscribes small CI runners.
+        # Have glibc fill fresh allocations with 0x01 (Pass1) to expose uninitialized worker slots.
         checkpoint_fixture(executable, work, "-q", options=args + ["-x", "sse2"],
-                           startup_marker=b"8 thread(s)")
+                           startup_marker=b"8 thread(s)", env=dict(os.environ, MALLOC_PERTURB_="254"))
     for args in (["--device", "1"], ["--device1"], ["--device=1"]):
         result = run([str(executable), *args], root)
         assert result.returncode == 0, result.stdout
@@ -94,12 +95,12 @@ def numeric_options(executable, root):
 
 
 def checkpoint_fixture(executable, work, mode="-e", base=COMPOSITE, failure=False,
-                       context=None, options=(), startup_marker=b"thread(s)"):
+                       context=None, options=(), startup_marker=b"thread(s)", env=None):
     # A terminal makes the application's startup line visible before exit.
     master, terminal = pty.openpty()
     try:
         process = subprocess.Popen(command(executable, base, mode) + list(options), cwd=work,
-                                   stdout=terminal, stderr=terminal)
+                                   stdout=terminal, stderr=terminal, env=env)
         os.close(terminal)
         terminal = None
         try:
@@ -110,7 +111,8 @@ def checkpoint_fixture(executable, work, mode="-e", base=COMPOSITE, failure=Fals
                 assert select.select([master], [], [], remaining)[0], output
                 output.extend(os.read(master, 4096))
             process.send_signal(signal.SIGINT)
-            assert process.wait(timeout=10) == (1 if failure else 2)
+            status = process.wait(timeout=10)
+            assert status == (1 if failure else 2), (status, output)
             if failure:
                 while b"cannot open file" not in output:
                     assert select.select([master], [], [], 1)[0], output
