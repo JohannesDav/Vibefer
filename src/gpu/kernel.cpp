@@ -129,7 +129,7 @@ std::string source(uint32_t base, const kernel_plan &plan, unsigned fields, cons
                << p.roots[j] << "\n";
     std::string body = std::string(embedded::packed_base) + outer_network(plan.outer) +
                        inner_network(plan.length / plan.outer);
-    std::vector<integer> pinv, im, si, isi, norm;
+    std::vector<integer> pinv, im, si, isi;
     for (unsigned j = 0; j < fields; ++j) {
         const integer prime = p.primes[j], g = p.roots[j];
         const integer i = powmod(g, (prime - 1) / 4, prime), s = powmod(g, (prime - 1) / 8, prime);
@@ -137,7 +137,6 @@ std::string source(uint32_t base, const kernel_plan &plan, unsigned fields, cons
         im.push_back(mod(i * unit, prime));
         si.push_back(mod(s * unit, prime));
         isi.push_back(mod(i * s * unit, prime));
-        norm.push_back(mod(2 * unit * unit * inverse(integer(plan.length), prime), prime));
     }
     const std::vector<integer> zero(fields, integer(0));
     auto declaration = [&](const char *name, const char *type,
@@ -159,12 +158,11 @@ std::string source(uint32_t base, const kernel_plan &plan, unsigned fields, cons
     replace(body, "/* @G_PQ@ */", declaration("g_pq", "uint2_32", {a.primes, pinv}));
     replace(body, "/* @G_B0@ */", declaration("g_b0", "uint4_32", {isi, si, im, zero}));
     replace(body, "/* @G_F0_ORDINARY@ */", declaration("g_f0_ordinary", "uint4_32", {zero, im, si, isi}));
-    replace(body, "/* @G_PACKED_NORM@ */",
-            "__constant uint g_packed_norm[PG_K]=" + unsigned_array(norm) + ";");
     std::string structures = R"(typedef struct {
     uint p[PG_K], pinv[PG_K], scale[2][PG_K], scaleq[2][PG_K],
          h[PG_K], hq[PG_K], binv[PG_K], binvq[PG_K], b[PG_K], bq[PG_K];
     int bm[PG_K], epm[PG_K], matrix[PG_K][PG_K];
+    uint decode[PG_K], decodeq[PG_K];
 } PgParam;
 typedef struct {
     int qi[PG_K], qw[PG_K], qpi, qpw;
@@ -175,11 +173,15 @@ typedef struct {
 } PgQuant;
 )";
     std::vector<std::vector<integer>> scale(2), scaleq(2);
-    std::vector<integer> h, hq, binv, binvq, b, bq;
+    std::vector<integer> h, hq, binv, binvq, b, bq, decodeq;
     for (unsigned j = 0; j < fields; ++j) {
         const integer &prime = a.primes[j];
+        // Fold the inverse NTT scale into both Shoup factors. The Montgomery
+        // product by 2R^2/N contributes 2R/N. Decoding has no inverse NTT.
+        const integer norm = 2 * unit * inverse(integer(plan.length), prime);
+        decodeq.push_back(a.inverses[j] * unit / prime);
         for (unsigned d = 0; d < 2; ++d) {
-            const integer v = mod(a.inverses[j] * (d + 1), prime);
+            const integer v = mod(a.inverses[j] * norm * (d + 1), prime);
             scale[d].push_back(v);
             scaleq[d].push_back(v * unit / prime);
         }
@@ -193,7 +195,8 @@ typedef struct {
     std::string params = "{" + array(a.primes) + "," + array(pinv) + "," + array(scale) + "," +
                          array(scaleq) + "," + array(h) + "," + array(hq) + "," + array(binv) + "," +
                          array(binvq) + "," + array(b) + "," + array(bq) + "," + array(a.radix_montgomery) +
-                         "," + array(a.extra_montgomery) + "," + array(a.matrix) + "}";
+                         "," + array(a.extra_montgomery) + "," + array(a.matrix) + "," +
+                         array(a.inverses) + "," + array(decodeq) + "}";
     auto ti = column(a.tail, false);
     const integer u64 = integer(1) << 64;
     for (auto &v : ti)
