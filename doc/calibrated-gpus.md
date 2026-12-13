@@ -20,8 +20,8 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA GeForce RTX 4080 SUPER | 16 GB | Ada |
 | NVIDIA GeForce RTX 4080† | 32 GB | Ada |
 | NVIDIA GeForce RTX 4080 | 16 GB | Ada |
-| NVIDIA GeForce RTX 4080 Laptop GPU† | 12 GB | Ada |
-| NVIDIA GeForce RTX 4070 Ti SUPER† | 16 GB | Ada |
+| NVIDIA GeForce RTX 4080 Laptop GPU | 12 GB | Ada |
+| NVIDIA GeForce RTX 4070 Ti SUPER | 16 GB | Ada |
 | NVIDIA GeForce RTX 4070 Ti | 12 GB | Ada |
 | NVIDIA GeForce RTX 4070 SUPER | 12 GB | Ada |
 | NVIDIA GeForce RTX 4070 | 12 GB | Ada |
@@ -55,10 +55,10 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA GeForce GTX 1660 SUPER | 6 GB | Turing |
 | NVIDIA GeForce GTX 1660 | 6 GB | Turing |
 | NVIDIA GeForce GTX 1650 | 4 GB | Turing |
-| NVIDIA GeForce GTX 1080 Ti† | 11 GB | Pascal |
-| NVIDIA GeForce GTX 1080† | 8 GB | Pascal |
-| NVIDIA GeForce GTX 1070 Ti† | 8 GB | Pascal |
-| NVIDIA GeForce GTX 1070† | 8 GB | Pascal |
+| NVIDIA GeForce GTX 1080 Ti | 11 GB | Pascal |
+| NVIDIA GeForce GTX 1080 | 8 GB | Pascal |
+| NVIDIA GeForce GTX 1070 Ti | 8 GB | Pascal |
+| NVIDIA GeForce GTX 1070 | 8 GB | Pascal |
 | NVIDIA GeForce GTX 1060 6GB† | 6 GB | Pascal |
 | NVIDIA TITAN RTX† | 24 GB | Turing |
 | NVIDIA TITAN V† | 12 GB | Volta |

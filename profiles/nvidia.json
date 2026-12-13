@@ -113,21 +113,21 @@
           "outer": 64,
           "chunk": 8,
           "inner_blocks": 1,
-          "root_bits": 32,
+          "root_bits": 64,
           "digit_ratio": 2,
-          "matrix_mad": false,
+          "matrix_mad": true,
           "inline_converter": false,
           "shared_memory_preference": 50
         },
         "19": {
           "implementation": "packed",
           "length": 131072,
-          "outer": 64,
-          "chunk": 8,
+          "outer": 256,
+          "chunk": 4,
           "inner_blocks": 1,
-          "root_bits": 32,
-          "digit_ratio": 3,
-          "matrix_mad": false,
+          "root_bits": 64,
+          "digit_ratio": 2,
+          "matrix_mad": true,
           "inline_converter": false,
           "shared_memory_preference": 50
         },
@@ -137,9 +137,9 @@
           "outer": 256,
           "chunk": 8,
           "inner_blocks": 1,
-          "root_bits": 32,
+          "root_bits": 64,
           "digit_ratio": 2,
-          "matrix_mad": false,
+          "matrix_mad": true,
           "inline_converter": false,
           "shared_memory_preference": 50
         },
@@ -149,9 +149,9 @@
           "outer": 256,
           "chunk": 8,
           "inner_blocks": 1,
-          "root_bits": 32,
+          "root_bits": 64,
           "digit_ratio": 2,
-          "matrix_mad": false,
+          "matrix_mad": true,
           "inline_converter": false,
           "shared_memory_preference": 50
         },
@@ -159,22 +159,23 @@
           "implementation": "packed",
           "length": 1048576,
           "outer": 256,
-          "chunk": 8,
+          "chunk": 4,
           "inner_blocks": 1,
           "root_bits": 32,
           "digit_ratio": 2,
-          "matrix_mad": false,
+          "matrix_mad": true,
           "inline_converter": false,
           "shared_memory_preference": 50
         },
         "23": {
           "implementation": "packed",
           "length": 1048576,
-          "outer": 256,
-          "chunk": 2,
-          "root_bits": 32,
+          "outer": 1024,
+          "chunk": 1,
+          "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2
+          "digit_ratio": 2,
+          "matrix_mad": true
         }
       }
     },
@@ -1818,8 +1819,14 @@
       "memory_gib": 8,
       "projects": {
         "16": {
-          "implementation": "three-prime",
-          "root_bits": 32
+          "implementation": "packed",
+          "length": 16384,
+          "outer": 16,
+          "chunk": 16,
+          "inner_blocks": 1,
+          "root_bits": 32,
+          "digit_ratio": 2,
+          "matrix_mad": true
         },
         "17": {
           "implementation": "three-prime",
@@ -1882,7 +1889,8 @@
           "chunk": 1,
           "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2
+          "digit_ratio": 2,
+          "matrix_mad": true
         }
       }
     },
@@ -2778,10 +2786,10 @@
         },
         "20": {
           "implementation": "packed",
-          "length": 131072,
+          "length": 262144,
           "outer": 256,
           "chunk": 2,
-          "root_bits": 32,
+          "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 2,
           "matrix_mad": true
@@ -2813,7 +2821,8 @@
           "chunk": 1,
           "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2
+          "digit_ratio": 2,
+          "matrix_mad": true
         }
       }
     },
@@ -3522,7 +3531,7 @@
           "implementation": "packed",
           "length": 262144,
           "outer": 256,
-          "chunk": 1,
+          "chunk": 2,
           "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 2,
@@ -3549,8 +3558,14 @@
           "matrix_mad": true
         },
         "16": {
-          "implementation": "three-prime",
-          "root_bits": 32
+          "implementation": "packed",
+          "length": 16384,
+          "outer": 16,
+          "chunk": 8,
+          "inner_blocks": 1,
+          "root_bits": 64,
+          "digit_ratio": 2,
+          "matrix_mad": true
         },
         "23": {
           "implementation": "packed",
@@ -3559,7 +3574,8 @@
           "chunk": 1,
           "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2
+          "digit_ratio": 2,
+          "matrix_mad": true
         }
       }
     },
@@ -7957,34 +7973,34 @@
           "inline_converter": false,
           "inner_blocks": 1,
           "length": 131072,
-          "matrix_mad": false,
+          "matrix_mad": true,
           "outer": 64,
           "root_bits": 64,
           "shared_memory_preference": 50
         },
         "21": {
           "chunk": 8,
-          "digit_ratio": 2,
+          "digit_ratio": 3,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 1,
-          "length": 262144,
-          "matrix_mad": false,
+          "length": 131072,
+          "matrix_mad": true,
           "outer": 64,
-          "root_bits": 32,
+          "root_bits": 64,
           "shared_memory_preference": 50
         },
         "22": {
           "chunk": 8,
-          "digit_ratio": 3,
+          "digit_ratio": 4,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 1,
           "length": 262144,
           "matrix_mad": true,
           "outer": 64,
-          "root_bits": 32,
-          "shared_memory_preference": 50
+          "root_bits": 64,
+          "shared_memory_preference": 75
         },
         "23": {
           "implementation": "packed",
@@ -8699,7 +8715,7 @@
           "inline_converter": false,
           "inner_blocks": 1,
           "length": 131072,
-          "matrix_mad": false,
+          "matrix_mad": true,
           "outer": 64,
           "root_bits": 64,
           "shared_memory_preference": 50
