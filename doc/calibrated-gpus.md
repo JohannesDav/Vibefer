@@ -7,7 +7,7 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | GPU | Memory | Architecture |
 |---|---:|---|
 | NVIDIA GeForce RTX 5090 | 32 GB | Blackwell |
-| NVIDIA GeForce RTX 5090 D† | 32 GB | Blackwell |
+| NVIDIA GeForce RTX 5090 D | 32 GB | Blackwell |
 | NVIDIA GeForce RTX 5080 | 16 GB | Blackwell |
 | NVIDIA GeForce RTX 5070 Ti | 16 GB | Blackwell |
 | NVIDIA GeForce RTX 5070 | 12 GB | Blackwell |
@@ -39,6 +39,7 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA GeForce RTX 3070 Ti | 8 GB | Ampere |
 | NVIDIA GeForce RTX 3070 Ti Laptop GPU* | 8 GB | Ampere |
 | NVIDIA GeForce RTX 3070 | 8 GB | Ampere |
+| NVIDIA GeForce RTX 3070 Laptop GPU | 8 GB | Ampere |
 | NVIDIA GeForce RTX 3060 Ti | 8 GB | Ampere |
 | NVIDIA GeForce RTX 3060 | 12 GB | Ampere |
 | NVIDIA GeForce RTX 3060 Laptop GPU† | 12 GB | Ampere |
@@ -51,6 +52,7 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA GeForce RTX 2070 | 8 GB | Turing |
 | NVIDIA GeForce RTX 2060 SUPER | 8 GB | Turing |
 | NVIDIA GeForce RTX 2060 | 12 GB | Turing |
+| NVIDIA GeForce RTX 2060 | 6 GB | Turing |
 | NVIDIA GeForce GTX 1660 Ti | 6 GB | Turing |
 | NVIDIA GeForce GTX 1660 SUPER | 6 GB | Turing |
 | NVIDIA GeForce GTX 1660 | 6 GB | Turing |
@@ -60,7 +62,8 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA GeForce GTX 1070 Ti | 8 GB | Pascal |
 | NVIDIA GeForce GTX 1070 | 8 GB | Pascal |
 | NVIDIA GeForce GTX 1060 6GB† | 6 GB | Pascal |
-| NVIDIA TITAN RTX† | 24 GB | Turing |
+| NVIDIA GeForce GTX 1060 3GB | 3 GB | Pascal |
+| NVIDIA TITAN RTX | 24 GB | Turing |
 | NVIDIA TITAN V† | 12 GB | Volta |
 | NVIDIA TITAN Xp* | 12 GB | Pascal |
 | NVIDIA GeForce GTX TITAN X* | 12 GB | Maxwell |
@@ -69,26 +72,27 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA RTX PRO 6000 Blackwell Workstation Edition† | 96 GB | Blackwell |
 | NVIDIA RTX 6000D† | 84 GB | Blackwell |
 | NVIDIA RTX PRO 5000 72GB Blackwell† | 72 GB | Blackwell |
-| NVIDIA RTX PRO 5000 Blackwell† | 48 GB | Blackwell |
-| NVIDIA RTX PRO 4500 Blackwell† | 32 GB | Blackwell |
-| NVIDIA RTX PRO 4000 Blackwell† | 24 GB | Blackwell |
-| NVIDIA RTX PRO 4000 Blackwell SFF Edition† | 24 GB | Blackwell |
-| NVIDIA RTX 6000 Ada Generation† | 48 GB | Ada |
+| NVIDIA RTX PRO 5000 Blackwell | 48 GB | Blackwell |
+| NVIDIA RTX PRO 4500 Blackwell | 32 GB | Blackwell |
+| NVIDIA RTX PRO 4000 Blackwell | 24 GB | Blackwell |
+| NVIDIA RTX PRO 4000 Blackwell SFF Edition | 24 GB | Blackwell |
+| NVIDIA RTX 6000 Ada Generation | 48 GB | Ada |
 | NVIDIA RTX 5880 Ada Generation† | 48 GB | Ada |
-| NVIDIA RTX 5000 Ada Generation† | 32 GB | Ada |
-| NVIDIA RTX 4500 Ada Generation† | 24 GB | Ada |
-| NVIDIA RTX 4000 Ada Generation† | 20 GB | Ada |
+| NVIDIA RTX 5000 Ada Generation | 32 GB | Ada |
+| NVIDIA RTX 4500 Ada Generation | 24 GB | Ada |
+| NVIDIA RTX 4000 Ada Generation | 20 GB | Ada |
 | NVIDIA RTX 2000 Ada Generation† | 16 GB | Ada |
-| NVIDIA RTX A6000† | 48 GB | Ampere |
-| NVIDIA RTX A5000† | 24 GB | Ampere |
+| NVIDIA RTX A6000 | 48 GB | Ampere |
+| NVIDIA RTX A5000 | 24 GB | Ampere |
 | NVIDIA RTX A4500† | 20 GB | Ampere |
-| NVIDIA RTX A4000† | 16 GB | Ampere |
+| NVIDIA RTX A4000 | 16 GB | Ampere |
 | NVIDIA RTX A3000 12GB Laptop GPU† | 12 GB | Ampere |
 | NVIDIA RTX A2000 12GB† | 12 GB | Ampere |
-| NVIDIA RTX A2000† | 6 GB | Ampere |
-| Quadro RTX 8000† | 48 GB | Turing |
-| Quadro RTX 6000† | 24 GB | Turing |
-| Quadro RTX 5000† | 16 GB | Turing |
+| NVIDIA RTX A2000 | 6 GB | Ampere |
+| Quadro RTX 8000 | 48 GB | Turing |
+| Quadro RTX 6000 | 24 GB | Turing |
+| Quadro RTX 5000 | 16 GB | Turing |
+| Quadro RTX 4000 | 8 GB | Turing |
 | NVIDIA T600* | 4 GB | Turing |
 | Quadro P4000† | 8 GB | Pascal |
 | Quadro P2000† | 5 GB | Pascal |
@@ -98,28 +102,28 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA H100 NVL† | 96 GB | Hopper |
 | NVIDIA H100 80GB HBM3† | 80 GB | Hopper |
 | NVIDIA H100 PCIe† | 80 GB | Hopper |
-| NVIDIA L40† | 48 GB | Ada |
-| NVIDIA L40S† | 48 GB | Ada |
-| NVIDIA L4† | 24 GB | Ada |
+| NVIDIA L40 | 48 GB | Ada |
+| NVIDIA L40S | 48 GB | Ada |
+| NVIDIA L4 | 24 GB | Ada |
 | NVIDIA CMP 170HX† | 64 GB | Ampere (A100 class) |
 | NVIDIA CMP 170HX† | 40 GB | Ampere (A100 class) |
-| NVIDIA A100 80GB PCIe† | 80 GB | Ampere (A100 class) |
+| NVIDIA A100 80GB PCIe | 80 GB | Ampere (A100 class) |
 | NVIDIA A100-SXM4-80GB† | 80 GB | Ampere (A100 class) |
-| NVIDIA A100-PCIE-40GB† | 40 GB | Ampere (A100 class) |
-| NVIDIA A100-SXM4-40GB† | 40 GB | Ampere (A100 class) |
-| NVIDIA A40† | 48 GB | Ampere |
+| NVIDIA A100-PCIE-40GB | 40 GB | Ampere (A100 class) |
+| NVIDIA A100-SXM4-40GB | 40 GB | Ampere (A100 class) |
+| NVIDIA A40 | 48 GB | Ampere |
 | NVIDIA A16† | 16 GB | Ampere |
-| NVIDIA A10† | 24 GB | Ampere |
+| NVIDIA A10 | 24 GB | Ampere |
 | NVIDIA A2* | 16 GB | Ampere |
-| Tesla T4† | 16 GB | Turing |
+| Tesla T4 | 16 GB | Turing |
 | Tesla PG500-216* | 32 GB | Volta |
 | Tesla V100S-PCIE-32GB† | 32 GB | Volta |
-| Tesla V100-PCIE-32GB† | 32 GB | Volta |
-| Tesla V100-SXM2-32GB† | 32 GB | Volta |
-| Tesla V100-SXM2-16GB† | 16 GB | Volta |
-| Tesla P100-PCIE-16GB† | 16 GB | Pascal |
+| Tesla V100-PCIE-32GB | 32 GB | Volta |
+| Tesla V100-SXM2-32GB | 32 GB | Volta |
+| Tesla V100-SXM2-16GB | 16 GB | Volta |
+| Tesla P100-PCIE-16GB | 16 GB | Pascal |
 | Tesla P100-PCIE-12GB† | 12 GB | Pascal |
-| Tesla P40† | 24 GB | Pascal |
+| Tesla P40 | 24 GB | Pascal |
 | Tesla P4† | 8 GB | Pascal |
 
 Settings can become outdated as the program changes. Those marked * are the most likely to benefit from a new calibration. Some marked GPUs also lack a GFN-23 calibration and use fallback settings for that size.
