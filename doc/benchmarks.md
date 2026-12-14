@@ -1,5 +1,48 @@
 # Benchmark results
 
+## December 2026 benchmarks
+
+Each comparison runs a complete test of the same candidate on the same machine, once with the original genefer22 and once with this fork. Times include kernel compilation and proof generation for all GFN sizes.
+
+- The original version was compiled from Gallot’s commit [`56905b2`](https://github.com/galloty/genefer22/commit/56905b2339b3fed056fc0c24d2e331d588d028bb) (genefer before the packed-digit changes). This fork used the code and GPU settings in [`a121ee4`](https://github.com/JohannesDav/Vibefer/tree/a121ee4e9b01482dfafe04d0d5e6d86aa673e2bd).
+- Both versions ran on Linux, one task at a time, with the same bases as in the [November benchmarks](#november-2026-benchmarks).
+- Both versions ran Gallot’s Gerbicz–Li error check. This fork’s optional `--check-certificate` and `--check-tail` checks were off.
+
+In every comparison, the two versions wrote identical proof files, and each proof passed Gallot’s certificate check.
+
+Each cell shows the time in seconds with the original version → with this fork (time saved). A dash means that comparison was not run.
+
+| GPU | GFN-16 | GFN-17 | GFN-18 | GFN-19 |
+|---|---:|---:|---:|---:|
+| RTX 2080 Ti | 42.3 → 31.8 (24.7%) | 119.5 → 86.0 (28.1%) | 364.7 → 233.3 (36.0%) | 1417.2 → 679.6 (52.0%) |
+| RTX 3090 | 40.8 → 33.9 (17.0%) | 106.2 → 71.0 (33.1%) | 305.8 → 190.6 (37.7%) | 1006.2 → 506.4 (49.7%) |
+| RTX 4060 Ti | 39.7 → 29.5 (25.7%) | 115.2 → 79.3 (31.2%) | 362.7 → 215.2 (40.7%) | 1223.7 → 632.5 (48.3%) |
+| RTX 5070 | 25.3 → 19.3 (23.6%) | 72.9 → 49.3 (32.5%) | 226.1 → 141.6 (37.4%) | 755.1 → 416.5 (44.8%) |
+| RTX 5090 | 28.9 → 21.8 (24.8%) | 80.1 → 49.3 (38.4%) | 192.5 → 123.9 (35.6%) | 490.0 → 280.3 (42.8%) |
+
+| GPU | GFN-20 | GFN-21 | GFN-22 | GFN-23 |
+|---|---:|---:|---:|---:|
+| RTX 3090 | 4120.6 → 1832.9 (55.5%) | 18432.8 → 7136.6 (61.3%) | — | — |
+| RTX 4060 Ti | 4437.6 → 2041.5 (54.0%) | 22184.5 → 7543.3 (66.0%) | — | — |
+| RTX 5070 | 2727.9 → 1301.8 (52.3%) | 11112.3 → 4563.3 (58.9%) | — | — |
+| RTX 5090 | 1347.5 → 705.7 (47.6%) | 4998.2 → 2093.2 (58.1%) | 14620.2 → 6578.6 (55.0%) | — |
+
+### Same-machine comparison with CUDA
+
+Each cell shows the time this OpenCL version saves as a percentage of the time the [CUDA version](https://github.com/JohannesDav/vibefer) saves, both compared with the original genefer22. **100% means both save the same amount of time.** Values above 100% mean OpenCL finished sooner.
+
+Both versions ran on the same machine and shared the same genefer baseline.
+
+| GPU | GFN-16 | GFN-17 | GFN-18 | GFN-19 | GFN-20 | GFN-21 | GFN-22 | GFN-23 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| RTX 2080 Ti | 87% | 89% | 97% | 102% | — | — | — | — |
+| RTX 3090 | 39% | 80% | 87% | 94% | 98% | 99% | — | — |
+| RTX 4060 Ti | 66% | 80% | 94% | 98% | 97% | 99% | — | — |
+| RTX 5070 | 91% | 103% | 100% | 100% | 100% | 101% | — | — |
+| RTX 5090 | 55% | 68% | 64% | 76% | 85% | 97% | 98% | — |
+
+## November 2026 benchmarks
+
 Each comparison runs a complete test of the same candidate on the same machine, once with the original genefer22 and once with this fork. Times include proof generation.
 
 - The original version was compiled from Gallot’s commit `56905b2339b3fed056fc0c24d2e331d588d028bb`.
@@ -24,22 +67,7 @@ Results can differ noticeably between machines with the same GPU, depending for 
 
 | GPU | GFN-20 | GFN-21 | GFN-22 | GFN-23 |
 |---|---:|---:|---:|---:|
-| RTX 2080 Ti | — | — | — | — |
 | RTX 3090 | 4043.6 → 2007.6 (50.4%) | — | — | — |
 | RTX 4060 Ti | 4376.0 → 2282.6 (47.8%) | — | — | — |
 | RTX 5070 | 3017.9 → 1594.2 (47.2%) | — | — | — |
 | RTX 5090 | 1378.7 → 870.9 (36.8%) | 5308.9 → 2547.7 (52.0%) | 15157.8 → 7961.4 (47.5%) | — |
-
-## Comparison with CUDA
-
-Each cell shows the time this OpenCL version saves as a percentage of the time the [CUDA version](https://github.com/JohannesDav/vibefer) saves, both compared with the original genefer22. **100% means both save the same amount of time.** Lower values show where the OpenCL version falls behind.
-
-The OpenCL and CUDA measurements used different rented machines, drivers and power settings, so small differences are not meaningful.
-
-| GPU | GFN-16 | GFN-17 | GFN-18 | GFN-19 | GFN-20 | GFN-21 | GFN-22 | GFN-23 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| RTX 2080 Ti | 77% | 91% | 100% | 95% | — | — | — | — |
-| RTX 3090 | 54% | 72% | 75% | 84% | 97% | — | — | — |
-| RTX 4060 Ti | 63% | 77% | 87% | 96% | 96% | — | — | — |
-| RTX 5070 | 40% | 83% | 90% | 98% | 99% | — | — | — |
-| RTX 5090 | 22% | 37% | 43% | 91% | 91% | 92% | 89% | — |
