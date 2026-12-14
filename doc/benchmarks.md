@@ -4,11 +4,12 @@
 
 Each comparison runs a complete test of the same candidate on the same machine, once with the original genefer22 and once with this fork. Times include kernel compilation and proof generation for all GFN sizes.
 
-- The original version was compiled from Gallot’s commit [`56905b2`](https://github.com/galloty/genefer22/commit/56905b2339b3fed056fc0c24d2e331d588d028bb) (genefer before the packed-digit changes). This fork used the code and GPU settings in [`4695696`](https://github.com/JohannesDav/Vibefer/tree/4695696bf6d4607d55430817ae853034367f7dcd).
-- Both versions ran on Linux, one task at a time, with the same bases as in the [November benchmarks](#november-2026-benchmarks).
+- The original version was compiled from Gallot’s commit [`56905b2`](https://github.com/galloty/genefer22/commit/56905b2339b3fed056fc0c24d2e331d588d028bb) (genefer before the packed-digit changes). This fork was built from [`4695696`](https://github.com/JohannesDav/Vibefer/tree/4695696bf6d4607d55430817ae853034367f7dcd).
+- Both versions ran on Linux, one task at a time.
 - Both versions ran Gallot’s Gerbicz–Li error check. This fork’s optional `--check-certificate` and `--check-tail` checks were off.
+- Each subproject used the same candidate on every GPU, with a round base near PrimeGrid’s search range in November 2026, according to its [project status page](https://www.primegrid.com/server_status_subprojects.php). The bases were 620,000,000 for GFN-16, 520,000,000 for GFN-17-Mega, 100,000,000 for GFN-18, 30,000,000 for GFN-19, 8,000,000 for GFN-20, 2,800,000 for GFN-21, 660,000 for GFN-22 and 200,000 for GFN-23.
 
-In every comparison, the two versions wrote identical proof files, and each proof passed Gallot’s certificate check.
+Results can differ noticeably between machines with the same GPU, depending for example on drivers, power limits and the rest of the system.
 
 Each cell shows the time in seconds with the original version → with this fork (time saved). A dash means that comparison was not run.
 
@@ -34,21 +35,21 @@ Each cell shows the time in seconds with the original version → with this fork
 | RTX 5070 | 2727.9 → 1294.9 (52.5%) | 11112.3 → 4620.6 (58.4%) | 32377.9 → 16202.1 (50.0%) | — |
 | RTX 5090 | 1347.5 → 590.9 (56.1%) | 4998.2 → 2003.7 (59.9%) | 14620.2 → 6388.8 (56.3%) | 56692.1 → 21820.6 (61.5%) |
 
+In every comparison, the two versions wrote identical proof files, and each proof passed Gallot’s certificate check.
+
 ## November 2026 benchmarks
+
+These results were measured with an older version of Vibefer and are kept for reference. See the [December benchmarks](#december-2026-benchmarks) for current results.
 
 Each comparison runs a complete test of the same candidate on the same machine, once with the original genefer22 and once with this fork. Times include proof generation.
 
 - The original version was compiled from Gallot’s commit `56905b2339b3fed056fc0c24d2e331d588d028bb`.
 - Both versions ran Gallot’s Gerbicz–Li error check. This fork’s optional `--check-certificate` and `--check-tail` checks were off.
-- Each subproject used the same candidate on every GPU, with a round base near PrimeGrid’s search range in November 2026, according to its [project status page](https://www.primegrid.com/server_status_subprojects.php): 620,000,000 for GFN-16, 520,000,000 for GFN-17-Mega, 100,000,000 for GFN-18, 30,000,000 for GFN-19, 8,000,000 for GFN-20, 2,800,000 for GFN-21, 660,000 for GFN-22 and 200,000 for GFN-23.
-
-In every comparison, the two versions wrote identical proof files, and each proof passed Gallot’s certificate check.
+- We used the same bases as in the [December benchmarks](#december-2026-benchmarks).
 
 Each cell shows the time in seconds with the original version → with this fork (time saved). A dash means we skipped that comparison because of the time and cost involved, not because the combination is unsupported.
 
 Times are for a complete test, as a PrimeGrid task would run it. For GFN-16 and GFN-17, they include compiling the kernels specific to the candidate's base, which each new task requires. For larger sizes, this compilation takes under 1% of the test time and is not included.
-
-Results can differ noticeably between machines with the same GPU, depending for example on drivers, power limits and the rest of the system.
 
 | GPU | GFN-16 | GFN-17 | GFN-18 | GFN-19 |
 |---|---:|---:|---:|---:|
@@ -79,3 +80,5 @@ Results can differ noticeably between machines with the same GPU, depending for 
 | RTX 5070 | 3083.0 → 1616.4 (47.6%) | 13223.3 → 5761.2 (56.4%) | 31519.1 → 17686.4 (43.9%) | — |
 | RTX 5080 | — | 9268.6 → 3894.3 (58.0%) | — | — |
 | RTX 5090 | 1122.6 → 669.2 (40.4%) | 5304.4 → 2306.2 (56.5%) | 14611.3 → 6840.8 (53.2%) | 57558.0 → 35417.3 (38.5%) |
+
+In every comparison, the two versions wrote identical proof files, and each proof passed Gallot’s certificate check.

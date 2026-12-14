@@ -21,7 +21,7 @@ On the NVIDIA cards we tested, complete tests ran **1.3 to 3.0 times as fast** w
 | RTX 5070 | 1.4× | 1.5× | 1.6× | 1.8× | 2.1× | 2.4× | 2.0× | — |
 | RTX 5090 | 1.8× | 2.3× | 2.2× | 2.3× | 2.3× | 2.5× | 2.3× | 2.6× |
 
-Speedup for one complete test compared with [`56905b2`](https://github.com/galloty/genefer22/commit/56905b2339b3fed056fc0c24d2e331d588d028bb) (genefer before the packed-digit changes). A dash means that comparison was not run. The [benchmark results](doc/benchmarks.md) give the times in seconds, the bases used and results for more GPUs.
+Speedup for one complete test compared with [`56905b2`](https://github.com/galloty/genefer22/commit/56905b2339b3fed056fc0c24d2e331d588d028bb) (genefer before the packed-digit changes). A dash means that comparison was not run. See the [full benchmark results](doc/benchmarks.md) for more details.
 
 The same optimizations are also available as an [OpenCL version](https://github.com/JohannesDav/vibefer/tree/opencl). On many of the GPUs and GFN sizes we tested, it is nearly as fast as this CUDA version. On others, the gap is larger ([comparison](https://github.com/JohannesDav/vibefer/blob/opencl/doc/benchmarks.md#same-machine-comparison-with-cuda)).
 
