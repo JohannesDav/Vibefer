@@ -8,22 +8,22 @@ Based on Yves Gallot’s work in [genefer](https://github.com/galloty/genefer22)
 
 PrimeGrid uses genefer to test numbers of the form b<sup>2<sup>n</sup></sup> + 1 (generalized Fermat numbers) for primality. Vibefer changes only the GPU version, and only on NVIDIA cards. It targets PrimeGrid’s GFN-16 to GFN-23 subprojects, where n is 16 to 23. The test itself, the proofs and the error checks are all Gallot’s work. This fork only changes how the arithmetic runs on the GPU (see [exactness and fallbacks](#exactness-and-fallbacks)).
 
-On the NVIDIA cards we tested, complete tests ran **1.3 to 2.6 times as fast** with this fork.
+On the NVIDIA cards we tested, complete tests ran **1.3 to 3.0 times as fast** with this fork.
 
 | GPU | GFN-16 | GFN-17 | GFN-18 | GFN-19 | GFN-20 | GFN-21 | GFN-22 | GFN-23 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| GTX 1080 Ti | 1.3× | 1.3× | 1.5× | 1.4× | 1.6× | — | — | — |
-| RTX 2080 Ti | 1.3× | 1.3× | 1.5× | 1.9× | 2.0× | — | — | — |
-| RTX 3060 | 1.5× | 1.4× | 1.8× | 1.8× | 1.9× | — | — | — |
-| RTX 3090 | 1.5× | 1.5× | 1.7× | 2.0× | 2.1× | 2.6× | — | — |
-| RTX 4060 Ti | 1.4× | 1.4× | 1.6× | 1.7× | 2.0× | 2.5× | — | — |
-| RTX 4090 | 2.2× | 1.9× | 1.8× | 1.7× | 1.8× | 2.0× | 2.3× | — |
-| RTX 5070 | 1.7× | 1.3× | 1.5× | 1.7× | 1.9× | 2.3× | 1.8× | — |
-| RTX 5090 | 2.1× | 2.0× | 1.8× | 1.5× | 1.7× | 2.3× | 2.1× | 1.6× |
+| GTX 1080 Ti | 1.4× | 1.3× | 1.8× | 1.7× | 2.1× | — | — | — |
+| RTX 2080 Ti | 1.4× | 1.5× | 1.6× | 2.0× | 2.0× | — | — | — |
+| RTX 3060 | 1.7× | 1.7× | 2.0× | 1.9× | 2.1× | — | — | — |
+| RTX 3090 | 1.8× | 1.7× | 1.8× | 2.1× | 2.3× | 2.6× | — | — |
+| RTX 4060 Ti | 1.6× | 1.6× | 1.8× | 2.0× | 2.2× | 3.0× | — | — |
+| RTX 4090 | 2.4× | 2.0× | 1.7× | 1.8× | 2.0× | 2.3× | 2.5× | — |
+| RTX 5070 | 1.4× | 1.5× | 1.6× | 1.8× | 2.1× | 2.4× | 2.0× | — |
+| RTX 5090 | 1.8× | 2.3× | 2.2× | 2.3× | 2.3× | 2.5× | 2.3× | 2.6× |
 
-Speedup for one complete test, including proof generation. A dash means that comparison was not run. The [benchmark results](doc/benchmarks.md) give the times in seconds, the bases used and results for more GPUs.
+Speedup for one complete test compared with [`56905b2`](https://github.com/galloty/genefer22/commit/56905b2339b3fed056fc0c24d2e331d588d028bb) (genefer before the packed-digit changes). A dash means that comparison was not run. The [benchmark results](doc/benchmarks.md) give the times in seconds, the bases used and results for more GPUs.
 
-The same optimizations are also available as an [OpenCL version](https://github.com/JohannesDav/vibefer/tree/opencl). On many of the GPUs and GFN sizes we tested, it is nearly as fast as this CUDA version. On others, the gap is larger ([comparison](https://github.com/JohannesDav/vibefer/blob/opencl/doc/benchmarks.md#comparison-with-cuda)).
+The same optimizations are also available as an [OpenCL version](https://github.com/JohannesDav/vibefer/tree/opencl). On many of the GPUs and GFN sizes we tested, it is nearly as fast as this CUDA version. On others, the gap is larger ([comparison](https://github.com/JohannesDav/vibefer/blob/opencl/doc/benchmarks.md#same-machine-comparison-with-cuda)).
 
 ## What changed
 

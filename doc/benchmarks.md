@@ -1,5 +1,41 @@
 # Benchmark results
 
+## December 2026 benchmarks
+
+Each comparison runs a complete test of the same candidate on the same machine, once with the original genefer22 and once with this fork. Times include kernel compilation and proof generation for all GFN sizes.
+
+- The original version was compiled from Gallot’s commit [`56905b2`](https://github.com/galloty/genefer22/commit/56905b2339b3fed056fc0c24d2e331d588d028bb) (genefer before the packed-digit changes). This fork used the code and GPU settings in [`4695696`](https://github.com/JohannesDav/Vibefer/tree/4695696bf6d4607d55430817ae853034367f7dcd).
+- Both versions ran on Linux, one task at a time, with the same bases as in the [November benchmarks](#november-2026-benchmarks).
+- Both versions ran Gallot’s Gerbicz–Li error check. This fork’s optional `--check-certificate` and `--check-tail` checks were off.
+
+In every comparison, the two versions wrote identical proof files, and each proof passed Gallot’s certificate check.
+
+Each cell shows the time in seconds with the original version → with this fork (time saved). A dash means that comparison was not run.
+
+| GPU | GFN-16 | GFN-17 | GFN-18 | GFN-19 |
+|---|---:|---:|---:|---:|
+| GTX 1080 Ti | 108.6 → 76.5 (29.5%) | 277.6 → 216.5 (22.0%) | 1469.7 → 825.1 (43.9%) | 4878.5 → 2807.1 (42.5%) |
+| RTX 2080 Ti | 42.3 → 30.3 (28.4%) | 119.5 → 81.9 (31.5%) | 364.7 → 229.7 (37.0%) | 1417.2 → 694.2 (51.0%) |
+| RTX 3060 12GB | 56.8 → 32.9 (42.1%) | 172.1 → 103.4 (39.9%) | 676.6 → 335.3 (50.5%) | 2564.8 → 1336.4 (47.9%) |
+| RTX 3090 | 40.8 → 23.1 (43.3%) | 106.2 → 62.0 (41.6%) | 305.8 → 173.0 (43.4%) | 1006.2 → 476.1 (52.7%) |
+| RTX 4060 Ti 16GB | 39.7 → 24.2 (39.0%) | 115.2 → 70.1 (39.2%) | 362.7 → 206.4 (43.1%) | 1223.7 → 618.7 (49.4%) |
+| RTX 4090 | 41.3 → 17.1 (58.5%) | 80.0 → 40.3 (49.6%) | 183.7 → 105.9 (42.3%) | 473.5 → 262.4 (44.6%) |
+| RTX 5070 | 25.3 → 18.7 (26.1%) | 72.9 → 50.0 (31.4%) | 226.1 → 141.2 (37.5%) | 755.1 → 416.4 (44.9%) |
+| RTX 5090 | 28.9 → 15.9 (45.2%) | 80.1 → 34.9 (56.5%) | 192.5 → 85.9 (55.4%) | 490.0 → 214.9 (56.2%) |
+
+| GPU | GFN-20 | GFN-21 | GFN-22 | GFN-23 |
+|---|---:|---:|---:|---:|
+| GTX 1080 Ti | 17229.1 → 8061.5 (53.2%) | — | — | — |
+| RTX 2080 Ti | 6206.8 → 3035.3 (51.1%) | — | — | — |
+| RTX 3060 12GB | 9568.2 → 4600.1 (51.9%) | — | — | — |
+| RTX 3090 | 4120.6 → 1775.5 (56.9%) | 18432.8 → 7013.7 (62.0%) | — | — |
+| RTX 4060 Ti 16GB | 4437.6 → 1975.2 (55.5%) | 22184.5 → 7384.3 (66.7%) | — | — |
+| RTX 4090 | 1494.6 → 750.6 (49.8%) | 5735.4 → 2523.7 (56.0%) | 20032.0 → 8015.7 (60.0%) | — |
+| RTX 5070 | 2727.9 → 1294.9 (52.5%) | 11112.3 → 4620.6 (58.4%) | 32377.9 → 16202.1 (50.0%) | — |
+| RTX 5090 | 1347.5 → 590.9 (56.1%) | 4998.2 → 2003.7 (59.9%) | 14620.2 → 6388.8 (56.3%) | 56692.1 → 21820.6 (61.5%) |
+
+## November 2026 benchmarks
+
 Each comparison runs a complete test of the same candidate on the same machine, once with the original genefer22 and once with this fork. Times include proof generation.
 
 - The original version was compiled from Gallot’s commit `56905b2339b3fed056fc0c24d2e331d588d028bb`.
