@@ -93,7 +93,7 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | Quadro RTX 6000 | 24 GB | Turing |
 | Quadro RTX 5000 | 16 GB | Turing |
 | Quadro RTX 4000 | 8 GB | Turing |
-| NVIDIA T600* | 4 GB | Turing |
+| NVIDIA T600 | 4 GB | Turing |
 | Quadro P4000† | 8 GB | Pascal |
 | Quadro P2000† | 5 GB | Pascal |
 | NVIDIA GB10† | 128 GB | Blackwell |
