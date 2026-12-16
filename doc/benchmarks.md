@@ -37,6 +37,23 @@ Each cell shows the time in seconds with the original version → with this fork
 
 In every comparison, the two versions wrote identical proof files, and each proof passed Gallot’s certificate check.
 
+## Datacenter GPUs: GFN-18 quick tests (December 2026)
+
+These runs use a different method from the tables above, so their figures are not comparable with them. They are quick tests (`-q`, no proof file) against Gallot’s current version rather than commit `56905b2`, on three datacenter GPUs that the tables above do not cover.
+
+- The original version was compiled from Gallot’s commit [`e0043b5`](https://github.com/galloty/genefer22/commit/e0043b5fc4642ad481e1c76aec397508809329ed) (genefer 26.12.1, OpenCL). This fork was built from [`bc25ca5`](https://github.com/JohannesDav/Vibefer/tree/bc25ca51c9f2eaffca8c9857b7a3c9ace87b3097) with `build.py --without-boinc`. Both were built with GCC 11.2 and run on Linux with NVIDIA driver 580.126.20, one task at a time, as Slurm jobs on a shared cluster.
+- Each GPU tested two GFN-18 candidates with both versions: 99875782<sup>2<sup>18</sup></sup> + 1, a known prime, and 102000000<sup>2<sup>18</sup></sup> + 1, a composite near PrimeGrid’s search range in December 2026.
+- On every GPU, both versions reported the known prime as a probable prime, and gave the same result for the composite: res64 = EC9FDBF9E508B87F, old64 = C5B67DB79BEF2AA4. Proof files were not generated or compared.
+- The fork chose each GPU’s own calibrated profile (packed, 8 prime channels). All three profiles are marked † in the [list of calibrated GPUs](calibrated-gpus.md).
+
+Each cell shows the time reported by the program, in seconds, with the original version → with this fork (time saved). Wall-clock times, which include startup, are in brackets.
+
+| GPU | 99875782 (prime) | 102000000 (composite) |
+|---|---:|---:|
+| NVIDIA H100 80GB HBM3 | 207 → 118 (43.0%) [208.8 → 122.5] | 204 → 119 (41.7%) [206.0 → 122.5] |
+| NVIDIA H200 NVL | 225 → 125 (44.4%) [230.1 → 133.1] | 219 → 125 (42.9%) [220.4 → 127.2] |
+| NVIDIA A100-SXM4-80GB | 330 → 173 (47.6%) [340.1 → 187.6] | 331 → 173 (47.7%) [332.4 → 176.0] |
+
 ## November 2026 benchmarks
 
 These results were measured with an older version of Vibefer and are kept for reference. See the [December benchmarks](#december-2026-benchmarks) for current results.
