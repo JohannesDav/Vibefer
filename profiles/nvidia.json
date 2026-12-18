@@ -32,7 +32,7 @@
           "outer": 64,
           "chunk": 4,
           "root_bits": 32,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
@@ -42,7 +42,7 @@
           "outer": 64,
           "chunk": 4,
           "root_bits": 32,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
@@ -84,6 +84,16 @@
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 3,
+          "matrix_mad": true
+        },
+        "23": {
+          "implementation": "packed",
+          "length": 1048576,
+          "outer": 1024,
+          "chunk": 2,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 2,
           "matrix_mad": true
         }
       }
