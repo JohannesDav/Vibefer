@@ -68,34 +68,39 @@ public:
 
 	uint32_t crc32() const { return _crc32; }
 
-	// Rosetta Code, CRC-32, C
+	// Slicing-by-8, reflected IEEE CRC-32. Slice k advances a byte past
+	// k zero bytes. By linearity, XORing the eight contributions after
+	// folding the CRC into the first four bytes gives eight ordinary steps.
 	static uint32_t rc_crc32(const uint32_t crc32, const char * const buf, const size_t len)
 	{
-		static const auto table = [] {
-			std::array<uint32_t, 256> values{};
-			for (size_t i = 0; i < values.size(); ++i)
+		static constexpr auto slices = [] {
+			std::array<std::array<uint32_t, 256>, 8> values{};
+			for (uint32_t i = 0; i < 256; ++i)
 			{
-				uint32_t rem = static_cast<uint32_t>(i);  // remainder from polynomial division
-				for (size_t j = 0; j < 8; ++j)
+				uint32_t rem = i;
+				for (auto & slice : values)
 				{
-					if (rem & 1)
-					{
-						rem >>= 1;
-						rem ^= 0xedb88320;
-					}
-					else rem >>= 1;
+					for (unsigned j = 0; j < 8; ++j)
+						rem = (rem >> 1) ^ ((rem & 1) ? 0xedb88320u : 0u);
+					slice[i] = rem;
 				}
-				values[i] = rem;
 			}
 			return values;
 		}();
 
+		// Byte loads work at any alignment and on either byte order.
+		const auto * p = reinterpret_cast<const unsigned char *>(buf);
 		uint32_t crc = ~crc32;
-		for (size_t i = 0; i < len; ++i)
+		size_t left = len;
+		while (left >= 8)
 		{
-			const uint8_t octet = static_cast<uint8_t>(buf[i]);  // Cast to unsigned octet
-			crc = (crc >> 8) ^ table[(crc & 0xff) ^ octet];
+			crc = slices[7][uint8_t(crc) ^ p[0]]       ^ slices[6][uint8_t(crc >> 8) ^ p[1]]
+			    ^ slices[5][uint8_t(crc >> 16) ^ p[2]] ^ slices[4][(crc >> 24) ^ p[3]]
+			    ^ slices[3][p[4]] ^ slices[2][p[5]] ^ slices[1][p[6]] ^ slices[0][p[7]];
+			p += 8;
+			left -= 8;
 		}
+		for (size_t i = 0; i < left; ++i) crc = (crc >> 8) ^ slices[0][uint8_t(crc) ^ p[i]];
 		return ~crc;
 	}
 
