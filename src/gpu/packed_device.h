@@ -219,6 +219,9 @@ class packed_device {
     void setDigits(const int32_t *input) {
         synchronize();
         write(digits_, input, size_t(packed_digits_) * n * 4);
+        encodeDigits();
+    }
+    void encodeDigits() {
         const uint32_t zero = 0;
         write(error_, &zero, sizeof(zero));
         current_ = 0;

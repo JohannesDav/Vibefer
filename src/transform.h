@@ -77,6 +77,15 @@ public:
 	virtual bool readContext(file & cFile, const size_t num_regs) = 0;
 	virtual void saveContext(file & cFile, const size_t num_regs) const = 0;
 
+	// d(t) *= r0, preserving r0 in register 2.
+	virtual void updateCheck()
+	{
+		copy(2, 0);
+		mul(1);
+		copy(1, 0);
+		copy(0, 2);
+	}
+
 	virtual void synchronizeForCalibration() const {}
 	virtual size_t getNumThreads() const { return 1; }
 	virtual double getError() const { return 0; }

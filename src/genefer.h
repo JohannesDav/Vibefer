@@ -740,10 +740,7 @@ private:
 
 			if ((i % B_GL == 0) && (i / B_GL != 0))
 			{
-				pTransform->copy(2, 0);
-				pTransform->mul(1);	// d(t)
-				pTransform->copy(1, 0);
-				pTransform->copy(0, 2);
+				pTransform->updateCheck();
 			}
 			if ((B_PL != 0) && (i % B_PL == 0))
 			{

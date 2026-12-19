@@ -65,6 +65,18 @@ class packed_transform : public transformGPUs<Fields, Wide> {
             }
         }
     }
+    void updateCheck() override {
+        // Saving register zero decodes and repairs digits_. The ordinary multiply
+        // and copies never touch that buffer and restore register zero exactly.
+        // Reuse only if every repaired digit survives the first-prime round trip.
+        const bool reuse = packed_ && packed_current_ && !baseline_current_ &&
+                           uint64_t(this->getB()) + 2 < (Wide ? P1U : P1S) / 2;
+        transform::updateCheck();
+        if (reuse) {
+            packed_->encodeDigits();
+            packed_current_ = true;
+        }
+    }
     void synchronizeForCalibration() const override {
         if (packed_) packed_->synchronize();
         baseline::synchronizeForCalibration();
