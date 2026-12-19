@@ -189,6 +189,8 @@ def main():
     parser.add_argument("--output", type=lambda value: Path(value).resolve(), required=True)
     args = parser.parse_args()
     args.output.mkdir()
+    # Warm the kernel cache before measuring memory for the parallel tests.
+    disk_only(args, "forced-disk", "--proof-storage=disk", memory_limit_mib=1, force_disk=True)
     needed = run_case(args, 16, GFN16_PROOF, quit_during_proof=False)
     # Leave room for GPU startup allocations with two tasks, while the share
     # for four tasks stays below the measured initial requirement.
@@ -197,7 +199,6 @@ def main():
     parallel_start(args, 4, limit, DISK_MEMORY)
     added_peers(args, 4, limit)
     added_peers(args, 2, limit, math.ceil(limit - needed / 2))
-    disk_only(args, "forced-disk", "--proof-storage=disk", memory_limit_mib=1, force_disk=True)
     disk_only(args, "unknown-budget", "BOINC task memory budget unavailable", client_pid=0)
     run_case(args, 19, "f2baad1af5c6e3a484eff198e3d5d8754dbd2c40872928a7731953de994a5edd",
              quit_during_proof=True)
