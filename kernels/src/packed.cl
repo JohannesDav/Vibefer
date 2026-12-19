@@ -1238,17 +1238,12 @@ INLINE void mul_8x1(const uint2_32 pq, __local uint2_32 *restrict const Z, const
 
 INLINE uint4_32 quartic_dot(const uint2_32 pq, const uint4_32 input, const uint_32 gamma,
                             const uint_32 qgamma);
-INLINE void square_4x4(const uint2_32 pq, __local uint4 *Z, __global const root_word_t *w,
-                       __global const root_word_t *wi, const sz_t sj, const sz_t sji) {
-    DECLARE_W1_2(sj);
-    barrier(CLK_LOCAL_MEM_FENCE);
-    uint4 a[4];
-    _loadl4(4, a, Z, 1);
+INLINE void square_quartets(uint2 pq, uint4 *a, const ulong *roots) {
     for (int i = 0; i < 4; ++i) {
 #if PG_ROOT_BITS == 64
-        uint q = (uint)(w1[i / 2] >> 32), gamma = (uint)w1[i / 2];
+        uint q = (uint)(roots[i / 2] >> 32), gamma = (uint)roots[i / 2];
 #else
-        uint q = (uint)w1[i / 2], gamma = mul_hi(q, pq.s0) + (q != 0);
+        uint q = (uint)roots[i / 2], gamma = mul_hi(q, pq.s0) + (q != 0);
 #endif
         if (i & 1) {
             q = ~q;
@@ -1256,6 +1251,15 @@ INLINE void square_4x4(const uint2_32 pq, __local uint4 *Z, __global const root_
         }
         a[i] = quartic_dot(pq, a[i], gamma, q);
     }
+}
+
+INLINE void square_4x4(const uint2_32 pq, __local uint4 *Z, __global const root_word_t *w,
+                       __global const root_word_t *wi, const sz_t sj, const sz_t sji) {
+    DECLARE_W1_2(sj);
+    barrier(CLK_LOCAL_MEM_FENCE);
+    uint4 a[4];
+    _loadl4(4, a, Z, 1);
+    square_quartets(pq, a, w1);
     _storel4(4, Z, 1, a);
 }
 
@@ -1295,6 +1299,64 @@ INLINE void quartic_square8(const uint2_32 pq, uint4_32 z[2], const ulong w1, co
     z[0] = quartic_dot(pq, z[0], gamma, q);
     z[1] = quartic_dot(pq, z[1], pq.s0 - gamma, ~q);
     BCK2v4(z[0], z[1], win1);
+}
+
+// The final stride-one butterfly and the square use the same four vectors.
+// Keep them in registers until the first inverse butterfly has finished.
+INLINE void fused_square_4(uint2 pq, __local uint4 *Z, __global const root_word_t *w,
+                           __global const root_word_t *wi, sz_t sj, sz_t sji) {
+    DECLARE_W12(sj);
+    DECLARE_WIN12(sji);
+    barrier(CLK_LOCAL_MEM_FENCE);
+    uint4 a[4];
+    _loadl4(4, a, Z, 1);
+    _forward4(pq, a, w1, w2);
+    square_quartets(pq, a, w2);
+    _backward4(pq, a, win1, win2);
+    _storel4(4, Z, 1, a);
+}
+
+// Stride two always has an even number of lanes per transform. XOR 1
+// therefore selects an active neighbor in the same transform and warp.
+INLINE uint4 neighbor4(uint4 a) {
+    uint4 v;
+    for (int i = 0; i < 4; ++i) {
+        uint x;
+        asm volatile("shfl.sync.bfly.b32 %0, %1, 1, 31, -1;" : "=r"(x) : "r"(a[i]));
+        v[i] = x;
+    }
+    return v;
+}
+
+INLINE void fused_square_8(uint2 pq, __local uint4 *Z, __global const root_word_t *w,
+                           __global const root_word_t *wi, sz_t sj, sz_t sji) {
+    DECLARE_W12(sj / 2);
+    DECLARE_WIN12(sji / 2);
+    barrier(CLK_LOCAL_MEM_FENCE);
+    uint4 a[4];
+    _loadl4(4, a, Z, 2);
+    _forward4(pq, a, w1, w2);
+
+    // Interleave [0,2,4,6] and [1,3,5,7] into two contiguous quartets.
+    const uint odd = get_local_id(0) & 1;
+    uint4 b = neighbor4(odd ? a[0] : a[2]);
+    uint4 c = neighbor4(odd ? a[1] : a[3]);
+    uint4 u[4] = {odd ? b : a[0], odd ? a[2] : b, odd ? c : a[1], odd ? a[3] : c};
+    {
+        DECLARE_W1_2(sj);
+        DECLARE_WIN1_2(sji);
+        quartic_square8(pq, &u[0], w1[0], win1[0]);
+        quartic_square8(pq, &u[2], w1[1], win1[1]);
+    }
+    // Undo the permutation before the inverse butterfly.
+    b = neighbor4(odd ? u[0] : u[1]);
+    c = neighbor4(odd ? u[2] : u[3]);
+    a[0] = odd ? b : u[0];
+    a[1] = odd ? c : u[2];
+    a[2] = odd ? u[1] : b;
+    a[3] = odd ? u[3] : c;
+    _backward4(pq, a, win1, win2);
+    _storel4(4, Z, 2, a);
 }
 
 INLINE void square_8x2(const uint2_32 pq, __local uint4_32 *restrict const Z,
