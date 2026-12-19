@@ -388,10 +388,16 @@ def inner_source(inner):
     for j, m in enumerate(stages[1:], 1):
         lines.append(f"__local VTYPE *const p{j}=&Zleaf[((4*t)&~({4*m}-1))+(t%{m})];")
     lines.append(f"forward_4i(pq,{stages[0]},p0,{stages[0]},zk,w,sj/{stages[0]});")
-    for j, m in enumerate(stages[1:], 1):
+    # The smallest transforms have no local radix-four stage to fuse.
+    last = len(stages) - 1
+    for j in range(1, last):
+        m = stages[j]
         lines.append(f"forward_4(pq,{m},p{j},w,sj/{m});")
-    lines.append(f"square_{leaf}(pq,&Zleaf[4*t],w,wi,sj,sji);")
-    for j in range(len(stages) - 1, 0, -1):
+    if last:
+        lines.append(f"fused_square_{leaf}(pq,p{last},w,wi,sj,sji);")
+    else:
+        lines.append(f"square_{leaf}(pq,&Zleaf[4*t],w,wi,sj,sji);")
+    for j in range(last - 1, 0, -1):
         m = stages[j]
         lines.append(f"backward_4(pq,{m},p{j},wi,sji/{m});")
     lines.append(f"backward_4o(pq,{stages[0]},zk,{stages[0]},p0,wi,sji/{stages[0]});")
