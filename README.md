@@ -35,13 +35,11 @@ This fork changes how that squaring runs on NVIDIA GPUs:
 
 ## Exactness and fallbacks
 
-None of these changes trade accuracy for speed. Before using an optimization for a candidate, the program checks worst-case bounds showing that every intermediate value stays within the range the arithmetic can represent exactly. Two-prime arithmetic is only used below Gallot’s own limit for it.
+None of these changes trade accuracy for speed. For each candidate, the program first checks that the arithmetic stays exact in the worst case.
 
-The arithmetic stays exact, so each test gives the same result and writes the same proof file as the original version. The proof files also matched in every benchmark comparison.
+If this check fails, the program falls back to a version without the performance optimizations. It also does this on non-NVIDIA GPUs, for GFN sizes outside 16–23, or if the optimized code can’t start.
 
-If a check fails, the program falls back to a version without the performance optimizations. It also uses that version on non-NVIDIA GPUs, for GFN sizes outside 16–23, or if the optimized code cannot start.
-
-Every test still runs Gallot’s Gerbicz–Li error check. Two [optional checks](doc/opencl.md#optional-extra-checks) can also verify the finished result with his original code.
+Every test still runs Gallot’s Gerbicz–Li error check, and two [optional checks](doc/opencl.md#optional-extra-checks) can verify the finished result with his original code.
 
 ## Building and running
 
