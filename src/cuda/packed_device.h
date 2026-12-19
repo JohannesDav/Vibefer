@@ -21,7 +21,7 @@ class packed_device {
     CUdeviceptr state_[2]{}, roots_{}, digits_{}, carries_{}, error_{};
     std::array<CUfunction, 3> transforms_{};
     std::array<CUfunction, 2> converters_{};
-    CUfunction encode_{}, decode_{}, repair_{};
+    CUfunction encode_{}, decode_{}, repair_{}, to_register_{}, from_register_{};
     std::map<unsigned, CUgraphExec> graphs_;
 
     static uint32_t power(uint32_t x, uint64_t k, uint32_t p) {
@@ -241,6 +241,8 @@ class packed_device {
             cuda_check(cuModuleGetFunction(&encode_, module_, "packed_encode"));
             cuda_check(cuModuleGetFunction(&decode_, module_, "packed_decode"));
             cuda_check(cuModuleGetFunction(&repair_, module_, "packed_repair"));
+            cuda_check(cuModuleGetFunction(&to_register_, module_, "packed_to_register"));
+            cuda_check(cuModuleGetFunction(&from_register_, module_, "packed_from_register"));
             cl_ulong local_memory=0;
             checkCL(clGetDeviceInfo(cldevice,CL_DEVICE_LOCAL_MEM_SIZE,sizeof(local_memory),&local_memory,nullptr));
             auto validate_function=[&](CUfunction fn,unsigned threads) {
@@ -254,7 +256,7 @@ class packed_device {
             validate_function(transforms_[1],inner_threads_);
             validate_function(transforms_[2],outer_threads_);
             for(auto fn:converters_) validate_function(fn,128);
-            for(auto fn:{encode_,decode_,repair_}) validate_function(fn,128);
+            for(auto fn:{encode_,decode_,repair_,to_register_,from_register_}) validate_function(fn,128);
             int carveout = shared_memory_preference;
             if (const char *value=std::getenv("GENEFER_CARVEOUT")) {
                 size_t used=0;
@@ -271,6 +273,9 @@ class packed_device {
             cuda_check(cuMemAlloc(&digits_, packed_digits_ * n * 4));
             cuda_check(cuMemAlloc(&carries_, n * 4));
             cuda_check(cuMemAlloc(&error_, 4));
+            // Codec errors are sticky. Every conversion checks them and fails on error.
+            cuda_check(cuMemsetD32(error_, 0, 1));
+            cuda_check(cuCtxSynchronize());
             std::vector<uint32_t> roots32(root_bits_ == 32 ? size_t(fields_) * root_words_ : 0);
             std::vector<uint64_t> roots64(root_bits_ == 64 ? size_t(fields_) * root_words_ : 0);
             for (unsigned field = 0; field < fields_; ++field) {
@@ -358,28 +363,28 @@ class packed_device {
         flush();
         cuda_check(cuStreamSynchronize(stream_));
     }
-    void setDigits(const int32_t *input) {
-        synchronize();
-        cuda_check(cuMemcpyHtoD(digits_, input, packed_digits_ * n * 4));
-        cuda_check(cuMemsetD32(error_, 0, 1));
-        cuda_check(cuCtxSynchronize());
+    // Both engines share the CUDA primary context. Keep each conversion on
+    // the packed stream and wait for completion once, when checking its flags.
+    void fromRegister(CUdeviceptr z, uint32_t p1) {
+        flush();
+        void *convert[] = {&digits_, &z, &p1};
+        launch(from_register_, packed_digits_ * n / 128, 128, convert);
         current_ = 0;
         CUdeviceptr out = state_[0];
         void *args[] = {&digits_, &out, &error_};
         launch(encode_, fields_ * n / 128, 128, args);
         checkFlags();
     }
-    void getDigits(int32_t *output) {
-        synchronize();
-        cuda_check(cuMemsetD32(error_, 0, 1));
-        cuda_check(cuCtxSynchronize());
+    void toRegister(CUdeviceptr z, uint32_t p1, uint32_t p2, uint32_t p3) {
+        flush();
         CUdeviceptr input = state_[current_];
         void *args[] = {&input, &digits_, &carries_, &error_};
         launch(decode_, n / 128, 128, args);
         void *repairArgs[] = {&digits_, &carries_, &error_};
         launch(repair_, n / 128, 128, repairArgs);
+        void *convert[] = {&digits_, &z, &p1, &p2, &p3};
+        launch(to_register_, packed_digits_ * n / 128, 128, convert);
         checkFlags();
-        cuda_check(cuMemcpyDtoH(output, digits_, packed_digits_ * n * 4));
     }
     void square(bool doubled) {
         if (!pending_)

@@ -104,3 +104,20 @@ __kernel void packed_repair(__global int *digits, __global const int *carries,
     if (carry < -(int)(PG_BASE + 2) || carry > (int)(PG_BASE + 2))
         atomic_or(error, 8u);
 }
+
+// Match ZPT::set_int in each ordinary prime plane. Use unsigned word
+// arithmetic even for negative digits and primes above INT_MAX.
+__kernel void packed_to_register(__global const int *digits, __global uint *z,
+                                 uint p1, uint p2, uint p3) {
+    const uint i = get_global_id(0), size = N_SZ * PG_PACK;
+    const int x = digits[i];
+    z[i] = (uint)x + (x < 0 ? p1 : 0u);
+    z[i + size] = (uint)x + (x < 0 ? p2 : 0u);
+    if (p3) z[i + 2 * size] = (uint)x + (x < 0 ? p3 : 0u);
+}
+
+// getZi reads just the first plane. Preserve ZPT::get_int's midpoint rule.
+__kernel void packed_from_register(__global int *digits, __global const uint *z, uint p1) {
+    const uint i = get_global_id(0), x = z[i];
+    digits[i] = as_int(x - (x >= p1 / 2 ? p1 : 0u));
+}

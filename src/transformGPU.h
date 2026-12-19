@@ -469,6 +469,14 @@ public:
 
 ///////////////////////////////
 
+#if defined(GENEFER_GENERAL_CUDA)
+	// Finish ordinary operations before passing register zero to the packed stream.
+	CUdeviceptr registerZero()
+	{
+		this->synchronizeForCalibration();
+		return reinterpret_cast<CUdeviceptr>(_z);
+	}
+#endif
 	void readMemory_z(ZP * const zPtr, const size_t count = 1) { _readBuffer(_z, zPtr, RNS_SIZE * _n * count * sizeof(ZP)); }
 	void writeMemory_z(const ZP * const zPtr, const size_t count = 1) { _writeBuffer(_z, zPtr, RNS_SIZE * _n * count * sizeof(ZP)); }
 	void writeMemory_w(const ZP * const wPtr, const size_t offset) { _writeBuffer(_w, wPtr, _n * sizeof(ZP), offset * _n * sizeof(ZP)); }
@@ -1105,6 +1113,9 @@ public:
 	void synchronizeForCalibration() const override { _pEngine->synchronizeForCalibration(); }
 
 protected:
+#if defined(GENEFER_GENERAL_CUDA)
+	CUdeviceptr registerZero() const { return _pEngine->registerZero(); }
+#endif
 	void getZi(int32_t * const zi) const override
 	{
 		_pEngine->readMemory_z(_z.get());

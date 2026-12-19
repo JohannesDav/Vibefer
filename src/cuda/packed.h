@@ -10,18 +10,17 @@ class packed_transform : public transformGPUs<Fields, Wide> {
     mutable std::unique_ptr<packed_device> packed_;
     mutable bool packed_current_ = false, baseline_current_ = true;
     bool proof_generation_ = false;
-    mutable std::vector<int32_t> digits_;
+    static constexpr uint32_t first_prime = Wide ? P1U : P1S;
     void materialize() const {
         if (packed_ && !baseline_current_) {
-            packed_->getDigits(digits_.data());
-            const_cast<packed_transform *>(this)->baseline::setZi(digits_.data());
+            packed_->toRegister(baseline::registerZero(), first_prime, Wide ? P2U : P2S,
+                                Fields == 3 ? (Wide ? P3U : P3S) : 0);
             baseline_current_ = true;
         }
     }
     void prepare() {
         if (!packed_current_) {
-            baseline::getZi(digits_.data());
-            packed_->setDigits(digits_.data());
+            packed_->fromRegister(baseline::registerZero(), first_prime);
             packed_current_ = true;
         }
     }
@@ -43,8 +42,7 @@ class packed_transform : public transformGPUs<Fields, Wide> {
     packed_transform(uint32_t b, uint32_t n, bool boinc, size_t device, size_t registers,
                      cl_platform_id platform_id, cl_device_id device_id, bool verbose,
                      const std::string &embedded_kernel = {}, int shared_memory_preference = 50)
-        : baseline(b, n, boinc, device, registers, platform_id, device_id, verbose),
-          digits_(size_t(1) << n) {
+        : baseline(b, n, boinc, device, registers, platform_id, device_id, verbose) {
         const char *path = embedded_kernel.empty() ? nullptr : embedded_kernel.c_str();
 #if !defined(GENEFER_AUTOMATIC_CUDA)
         // Developer probes can load generated kernels; the shipped automatic
@@ -141,6 +139,6 @@ class packed_transform : public transformGPUs<Fields, Wide> {
         baseline::saveContext(f, count);
     }
     size_t getMemSize() const override {
-        return baseline::getMemSize() + (packed_ ? packed_->memory() : 0) + digits_.size() * 4;
+        return baseline::getMemSize() + (packed_ ? packed_->memory() : 0);
     }
 };
