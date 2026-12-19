@@ -26,7 +26,7 @@ The same optimizations are also available as a [CUDA version](https://github.com
 
 Most of a test is spent squaring a very large number millions of times. Genefer stores the number as a list of base-b digits and squares it with number-theoretic transforms (an exact, integer counterpart of the FFT) computed modulo two or three primes. It then combines those results into the exact answer with the Chinese remainder theorem.
 
-This fork changes how that squaring runs on NVIDIA GPUs:
+This fork mainly changes how that squaring runs on NVIDIA GPUs. The most important differences are:
 
 - **Packed-digit squaring.** Several consecutive base-b digits (up to 16) are combined into each transform element, so the transform is that many times shorter. The elements are larger, so more primes are needed to recover the exact result. The number of primes is chosen for each candidate from a worst-case bound. [Viktor Krapivensky](https://arxiv.org/abs/2011.11524) describes a similar idea for decimal multiplication.
 - **Alternative three-prime arithmetic.** On some GPUs, mostly for GFN-16 and GFN-17, it is faster to keep Gallot’s transform but use three primes just below 2<sup>30</sup>. These leave room in 32-bit words to postpone modular reductions, using [David Harvey’s technique](https://arxiv.org/abs/1205.2926) for faster number-theoretic transforms.
