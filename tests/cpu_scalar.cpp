@@ -231,11 +231,30 @@ int main()
 {
 	const char text[] = "123456789";
 	const uint32_t first = file::rc_crc32(0, text, 4);
-	if (file::rc_crc32(first, text + 4, 5) != 0xcbf43926u ||
+	if (file::rc_crc32(first, text, 0) != first ||
+		file::rc_crc32(first, text + 4, 5) != 0xcbf43926u ||
 		file::rc_crc32(0, text, 9) != 0xcbf43926u)
 	{
 		std::fputs("FAIL CRC-32 reference vector\n", stderr);
 		return EXIT_FAILURE;
+	}
+	// Compare unaligned blocks and every tail length with byte-at-a-time updates.
+	std::array<char, 72> bytes{};
+	std::mt19937 rng(12345);
+	for (char & byte : bytes) byte = static_cast<char>(rng());
+	for (size_t offset = 0; offset < 8; ++offset)
+	{
+		const char * const data = bytes.data() + offset;
+		uint32_t expected = first;
+		for (size_t len = 1; len <= 64; ++len)
+		{
+			expected = file::rc_crc32(expected, data + len - 1, 1);
+			if (file::rc_crc32(first, data, len) != expected)
+			{
+				std::fprintf(stderr, "FAIL CRC-32 offset=%zu length=%zu\n", offset, len);
+				return EXIT_FAILURE;
+			}
+		}
 	}
 	std::puts("PASS CRC-32 reference vector and incremental checksum");
 	if (!check_balance_wrap())
