@@ -64,4 +64,4 @@ Contributions are very welcome, for example:
 
 - **Settings for more NVIDIA GPUs.** If your card isn’t in the [list of calibrated GPUs](doc/calibrated-gpus.md), you can [calibrate it](doc/cuda.md#calibrating-another-gpu) and submit the resulting profile.
 - **Support for other GPUs.** AMD, Intel and Apple GPUs still run Gallot’s original code. The [OpenCL version](https://github.com/JohannesDav/vibefer/tree/opencl) is probably the easier place to start porting and testing the optimizations on them.
-- **Optimizations.** They shouldn't compromise correctness guarantees, and should make Vibefer faster across the board, not just on specific GPUs, sizes or bases.
+- **Optimizations.** They shouldn't compromise correctness guarantees, and shouldn't speed up some GPUs, GFN sizes or bases at the cost of others.
