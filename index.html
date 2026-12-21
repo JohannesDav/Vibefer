@@ -13,6 +13,7 @@
     --muted: #6a6c70;
     --wire: rgba(23, 23, 26, 0.13);
     --glow: #2f78d0;
+    --glow-2: #1d5aa6;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -21,6 +22,7 @@
       --muted: #8c8f95;
       --wire: rgba(236, 237, 239, 0.12);
       --glow: #5c9eea;
+      --glow-2: #93c0f3;
     }
   }
   * { box-sizing: border-box; }
@@ -73,20 +75,29 @@
     margin: 0 0 2.6rem;
   }
   .lead a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  nav { display: flex; flex-wrap: wrap; gap: 1.8rem; margin: 0; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.4rem; margin: 0; }
   nav a {
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 0.92rem;
-    letter-spacing: 0.04em;
+    font-size: clamp(1.05rem, 1.6vw, 1.22rem);
+    letter-spacing: 0.03em;
     color: var(--ink);
     text-decoration: none;
-    padding-bottom: 4px;
-    border-bottom: 1px solid var(--ink);
-    transition: color .2s, border-color .2s;
+    padding-bottom: 7px;
+    border-bottom: 1.5px solid currentColor;
+    transition: color .2s, background-color .2s, border-color .2s;
   }
-  nav a:hover { color: var(--glow); border-color: var(--glow); }
-  nav a span { display: inline-block; transition: transform .2s; }
-  nav a:hover span { transform: translateX(3px); }
+  nav a:hover { color: var(--glow); }
+  nav a span { display: inline-block; margin-left: 0.3em; transition: transform .25s; }
+  nav a:hover span { transform: translateX(4px); }
+  nav a.primary {
+    color: var(--paper);
+    background: var(--glow);
+    font-weight: 600;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 5px;
+  }
+  nav a.primary:hover { color: var(--paper); background: var(--glow-2); }
   @media (max-width: 700px) {
     svg#net { opacity: 0.3; }
   }
@@ -99,7 +110,7 @@
   <h1>Vibefer</h1>
   <p class="lead">An experimental <span style="white-space: nowrap">vibe-coded</span> fork of <a href="https://github.com/galloty/genefer22">genefer</a> with speedups for NVIDIA GPUs.</p>
   <nav>
-    <a href="https://github.com/JohannesDav/Vibefer/releases/latest">Download <span>→</span></a>
+    <a class="primary" href="https://github.com/JohannesDav/Vibefer/releases/latest">Download <span>→</span></a>
     <a href="https://github.com/JohannesDav/Vibefer">GitHub <span>→</span></a>
   </nav>
 </main>
