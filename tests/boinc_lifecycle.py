@@ -6,6 +6,7 @@ Uses a real BOINC SDK shared-memory fixture, without contacting a project.
 
 import argparse
 import json
+import re
 from pathlib import Path
 import shutil
 from boinc_ipc import Episode, sha
@@ -68,6 +69,8 @@ def main():
     assert episodes[-1]["returncode"] == 0
     checkpoint = slot / "gproof.ctx"
     assert checkpoint.is_file()
+    last = episodes[-1]["status_samples"][-1]["message"]
+    assert float(re.search(r"<checkpoint_cpu_time>([^<]+)", last)[1]) > 0, last
     assert not (public / "result.out").exists()
     assert not (slot / "boinc_finish_called").exists()
     print("Checkpoint, suspend and quit passed", flush=True)

@@ -310,7 +310,7 @@ private:
 		return (error == 0);
 	}
 
-	void saveContext(const int where, const int i, const double elapsedTime) const
+	bool writeContext(const int where, const int i, const double elapsedTime) const
 	{
 		const std::string ctxFile = contextFilename(), oldCtxFile = ctxFile + ".old", newCtxFile = ctxFile + ".new";
 
@@ -320,14 +320,14 @@ private:
 #if defined(GPU)
 			version = -version;
 #endif
-			if (!contextFile.write(reinterpret_cast<const char *>(&version), sizeof(version))) return;
-			if (!contextFile.write(reinterpret_cast<const char *>(&where), sizeof(where))) return;
-			if (!contextFile.write(reinterpret_cast<const char *>(&i), sizeof(i))) return;
-			if (!contextFile.write(reinterpret_cast<const char *>(&elapsedTime), sizeof(elapsedTime))) return;
+			if (!contextFile.write(reinterpret_cast<const char *>(&version), sizeof(version))) return false;
+			if (!contextFile.write(reinterpret_cast<const char *>(&where), sizeof(where))) return false;
+			if (!contextFile.write(reinterpret_cast<const char *>(&i), sizeof(i))) return false;
+			if (!contextFile.write(reinterpret_cast<const char *>(&elapsedTime), sizeof(elapsedTime))) return false;
 			const uint32_t b = _gi->getBase();
-			if (!contextFile.write(reinterpret_cast<const char *>(&b), sizeof(b))) return;
-			if (!contextFile.write(reinterpret_cast<const char *>(&_n), sizeof(_n))) return;
-			if (where == 1 && !contextFile.write(reinterpret_cast<const char *>(&_certificateId), sizeof(_certificateId))) return;
+			if (!contextFile.write(reinterpret_cast<const char *>(&b), sizeof(b))) return false;
+			if (!contextFile.write(reinterpret_cast<const char *>(&_n), sizeof(_n))) return false;
+			if (where == 1 && !contextFile.write(reinterpret_cast<const char *>(&_certificateId), sizeof(_certificateId))) return false;
 			const size_t num_reg = (where == 0) ? 2 : 3;
 			_transform->saveContext(contextFile, num_reg);
 			contextFile.write_crc32();
@@ -340,14 +340,47 @@ private:
 		if ((stat(current.c_str(), &s) == 0) && (std::rename(current.c_str(), backup.c_str()) != 0))	// file exists and cannot rename it
 		{
 			pio::error("cannot save context");
-			return;
+			return false;
 		}
 
 		if (std::rename(pio::resolve(newCtxFile).c_str(), current.c_str()) != 0)
 		{
 			pio::error("cannot save context");
+			return false;
+		}
+		return true;
+	}
+
+	void saveContext(const int where, const int i, const double elapsedTime, const bool scheduled = false) const
+	{
+		const bool saved = writeContext(where, i, elapsedTime);
+#if defined(BOINC)
+		if (!_isBoinc || _discardProof) return;
+		// boinc_time_to_checkpoint() already entered the critical section for periodic saves.
+		if (!saved)
+		{
+			if (scheduled) boinc_end_critical_section();
 			return;
 		}
+		if (!scheduled) boinc_begin_critical_section();
+		boinc_checkpoint_completed();
+		if (quitting())
+		{
+			// The process can exit before the next automatic status update.
+			double cpu = 0;
+			boinc_wu_cpu_time(cpu);
+			// A previous update may still occupy the single status slot.
+			// Allow one client poll, but never wait indefinitely on shutdown.
+			for (int attempt = 0; attempt <= 10; ++attempt)
+			{
+				if (boinc_report_app_status(cpu, cpu, boinc_get_fraction_done()) == 0) break;
+				if (attempt < 10) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+			}
+		}
+#else
+		(void)saved;
+		(void)scheduled;
+#endif
 	}
 
 	static constexpr int primeContextVersion =
@@ -535,10 +568,7 @@ private:
 		}
 
 		if (!_proofBuffer.active() && boinc_time_to_checkpoint() != 0)
-		{
-			saveContext(where, i, chrono.getElapsedTime());
-			boinc_checkpoint_completed();
-		}
+			saveContext(where, i, chrono.getElapsedTime(), true);
 	}
 
 	void power(const size_t reg, const uint32_t e) const
