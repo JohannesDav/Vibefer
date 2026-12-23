@@ -59,7 +59,10 @@ def run_case(args, exponent, digest, quit_during_proof):
             episode.control("<suspend/>")
             episode.wait(lambda: "Boinc client is suspended." in log(slot))
         else:
-            episode.delay(2)
+            # After restart BOINC can still report the old process's full working set.
+            episode.heartbeat = "<heartbeat/><wss>8589934592</wss>"
+            episode.delay(3)
+            assert SPILL not in log(slot)
         assert not list(slot.glob("*.ckpt")), "RAM mode wrote proof checkpoints"
         episode.heartbeat = PRESSURE
         episode.wait(lambda: SPILL in log(slot), 15)

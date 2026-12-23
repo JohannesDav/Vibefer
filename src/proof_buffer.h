@@ -174,7 +174,9 @@ private:
 			limit = std::max(0.0, limit - working_set);
 			--remaining;
 		}
-		return {tasks, std::max(own->second.working_set_size, status.working_set_size), limit / remaining};
+		// BOINC's first heartbeats can still contain the previous process's
+		// working set, including its proof buffer. Use the live PID here.
+		return {tasks, own->second.working_set_size, limit / remaining};
 	}
 #endif
 
