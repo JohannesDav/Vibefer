@@ -116,6 +116,8 @@ class Episode:
         while self.process.poll() is None:
             assert time.monotonic() < deadline, (self.label, "finish deadline")
             self.tick()
+        # Collect the final status even if the process exited between polls.
+        self.tick(heartbeat=False)
         self.log.close()
         self.mem.close()
         self.file.close()
