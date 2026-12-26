@@ -360,6 +360,7 @@ public:
 		oclFatal(err_cc);
 		cl_int err_ccq;
 		_queueF = clCreateCommandQueue(_context, _device, 0, &err_ccq);
+		oclFatal(err_ccq);
 		_queueP = clCreateCommandQueue(_context, _device, CL_QUEUE_PROFILING_ENABLE, &err_ccq);
 		_queue = _queueF;	// default queue is fast
 		oclFatal(err_ccq);
