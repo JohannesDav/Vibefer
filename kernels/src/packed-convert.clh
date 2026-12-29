@@ -23,6 +23,23 @@ INLINE uint pg_up(uint v, uint delta) {
     asm volatile("shfl.sync.up.b32 %0, %1, %2, 0, -1;" : "=r"(out) : "r"(v), "r"(delta));
     return out;
 }
+#if PG_CORE
+__constant struct {
+    uint encode[PG_CORE], encodeq[PG_CORE];
+    ulong tail[PG_K + 1];
+    int unit[PG_CORE], coefficient[PG_CORE], radix[PG_CORE], shift[PG_CORE];
+    int quotient[PG_CORE][PG_K + 1], extension[PG_K - PG_CORE][PG_CORE + 1];
+} pg_digit = PG_PROJECTION;
+#endif
+INLINE long pg_mad(long acc, int x, int y) {
+#if PG_MATRIX_MAD
+    long result;
+    asm("mad.wide.s32 %0,%1,%2,%3;" : "=l"(result) : "r"(x), "r"(y), "l"(acc));
+    return result;
+#else
+    return acc + (long)x * y;
+#endif
+}
 INLINE void pg_convert(__global const uint *in, __global uint *out, const int dup, const uint tid) {
     const int lane = tid & 31, j = (int)(tid >> 5) * 30 + lane - 2;
     int src = j;
@@ -34,12 +51,75 @@ INLINE void pg_convert(__global const uint *in, __global uint *out, const int du
     long sum = 0;
 #pragma unroll
     for (int f = 0; f < PG_K; ++f) {
-        uint p = pg_cp.p[f],
-             v = pg_shoup(in[f * N_SZ + src], pg_cp.scale[dup][f], pg_cp.scaleq[dup][f], p);
+        const uint p = pg_cp.p[f], x = in[f * N_SZ + src];
+#if PG_CORE
+        // With q = round(wR/p), x < R gives -p/2 < xw - p*floor(xq/R) < 3p/2.
+        int v = as_int(x * pg_cp.scale[dup][f] - mul_hi(x, pg_cp.scaleq[dup][f]) * p);
+        t[f] = v > (int)(p / 2) ? v - (int)p : v;
+#else
+        uint v = pg_shoup(x, pg_cp.scale[dup][f], pg_cp.scaleq[dup][f], p);
         t[f] = v > p / 2 ? (int)((long)v - p) : (int)v;
+#endif
         sum += t[f];
     }
     const int m = (int)((sum + (1l << (PG_PRIME_BITS-1))) >> PG_PRIME_BITS);
+#if PG_CORE
+    // V = round(t.Q/R), T = round(t.J/R), including t[K] = -m.
+    // Keep the centered low word of t.Q and the rounded high word of
+    // t.J modulo R^2. Unsigned wrap is intentional. Admission gives |T| < p.
+    uint fraction = 0u - as_uint(m) * as_uint(pg_cq.qpw);
+    ulong tail = (1ul << 31) - (ulong)(long)m * pg_digit.tail[PG_K];
+#pragma unroll
+    for (int k = 0; k < PG_K; ++k) {
+        fraction += as_uint(t[k]) * as_uint(pg_cq.qw[k]);
+        tail += (ulong)(long)t[k] * pg_digit.tail[k];
+    }
+    int tp = as_int(pg_up((uint)(tail >> 32), 1));
+    if (j == 0)
+        tp = -tp;
+    // With S the negacyclic shift, W = V + ST combines both carries:
+    // C - BV + S(V - BT) + S^2 T = C - BW + SW.
+    int digits[PG_CORE];
+    long total = 0;
+#pragma unroll
+    for (int f = 0; f < PG_CORE; ++f) {
+        const uint p = pg_cp.p[f], pinv = pg_cp.pinv[f];
+        long dot = (long)tp * pg_digit.unit[f] - (long)as_int(fraction)
+                   - (long)m * pg_digit.quotient[f][PG_K];
+#pragma unroll
+        for (int k = 0; k < PG_K; ++k)
+            dot = pg_mad(dot, t[k], pg_digit.quotient[f][k]);
+        // dot is R*W modulo p. A centered Montgomery correction keeps
+        // |w| < 7p/4 without a separate canonicalization.
+        int w = (int)(dot >> 32) - mul_hi(as_int((uint)dot * pinv), (int)p);
+        int prev = as_int(pg_up(as_uint(w), 1));
+        if (j == 0)
+            prev = -prev;
+        // The three products sum to less than 2p^2 in magnitude, below
+        // the bias pR/2. Thus 0 < y < pR and a single subtraction suffices.
+        long y = ((long)p << 31) + (long)t[f] * pg_digit.coefficient[f]
+                 - (long)w * pg_digit.radix[f] + (long)prev * pg_digit.shift[f];
+        uint z = (uint)(y >> 32) + p - mul_hi((uint)y * pinv, p);
+        z = z >= p ? z - p : z;
+        digits[f] = (int)z;
+        total += z;
+        if (lane >= 2 && j < N_SZ)
+            out[f * N_SZ + j] = z;
+    }
+    // The first fields store digit/(A/p_i). Their CRT reconstruction
+    // sum(z_i A/p_i) - rank*A is the signed digit itself.
+    const int rank = (int)((total + (1l << (PG_PRIME_BITS - 1))) >> PG_PRIME_BITS);
+#pragma unroll
+    for (int f = PG_CORE; f < PG_K; ++f) {
+        long dot = -(long)rank * pg_digit.extension[f - PG_CORE][PG_CORE];
+#pragma unroll
+        for (int k = 0; k < PG_CORE; ++k)
+            dot += (long)digits[k] * pg_digit.extension[f - PG_CORE][k];
+        uint digit = pg_redc(dot, pg_cp.p[f], pg_cp.pinv[f]);
+        if (lane >= 2 && j < N_SZ)
+            out[f * N_SZ + j] = digit;
+    }
+#else
     long qsum[PG_GROUPS] = {0}, tsum[PG_GROUPS] = {0}, qint = 0;
     ulong tint = 0;
 #pragma unroll
@@ -73,7 +153,7 @@ INLINE void pg_convert(__global const uint *in, __global uint *out, const int du
         long dot = 0;
 #pragma unroll
         for (int k = 0; k < PG_K; ++k)
-            dot += (long)t[k] * pg_cp.matrix[f][k];
+            dot = pg_mad(dot, t[k], pg_cp.matrix[f][k]);
         dot -= (long)m * pg_cp.epm[f] + q * pg_cp.bm[f];
         uint rem = pg_redc(dot, p, pg_cp.pinv[f]);
         // |t|, |T| and |tp| are below p. Shoup accepts inputs in [0, 2p).
@@ -89,6 +169,7 @@ INLINE void pg_convert(__global const uint *in, __global uint *out, const int du
         if (lane >= 2 && j < N_SZ)
             out[f * N_SZ + j] = digit;
     }
+#endif
 }
 __kernel __attribute__((reqd_work_group_size(128, 1, 1))) void
 packed_convert_dup0(__global const uint *in, __global uint *out) {
