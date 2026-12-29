@@ -12,6 +12,15 @@ int main() {
     using namespace gpu_gfn;
     try {
         const uint64_t gib = uint64_t(1) << 30;
+        kernel_plan plan;
+        expect(!plan.use_in_place(8), "Unknown cache size must use separate buffers");
+        plan.l2_bytes = 2 << 20;
+        plan.multiprocessors = plan.length / (48 * 32);
+        expect(plan.use_in_place(8), "Enough work and one state fits");
+        expect(!plan.use_in_place(4), "Both states fit");
+        expect(!plan.use_in_place(9), "Neither state fits");
+        ++plan.multiprocessors;
+        expect(!plan.use_in_place(8), "Too little work per SM");
         device_properties known;
         known.name = "NVIDIA GeForce RTX 4060 Ti";
         known.memory_bytes = 16 * gib - 512 * 1024 * 1024;

@@ -92,5 +92,23 @@ int main() {
                 throw std::runtime_error("GFN-23 generation failed");
         }
     }
+    // Only the shorter converter can run in place, even when the
+    // full-width state would fit in cache.
+    kernel_plan plan;
+    plan.pack = 16;
+    plan.ratio = 4;
+    plan.fields = 32;
+    plan.l2_bytes = 32 * plan.length * sizeof(uint32_t);
+    plan.multiprocessors = 32;
+    const auto full = generate_kernel(106425642, 20, plan);
+    if (full.source.find("#define PG_IN_PLACE ") != std::string::npos)
+        throw std::runtime_error("Full-width converter must keep separate buffers");
+    plan.fields = 0;
+    plan.pack = 4;
+    plan.ratio = 2;
+    plan.l2_bytes = 8 * plan.length * sizeof(uint32_t);
+    const auto narrow = generate_kernel(99999982, 18, plan);
+    if (narrow.source.find("#define PG_IN_PLACE 1\n") == std::string::npos)
+        throw std::runtime_error("Missing in-place converter");
     std::cout << "PASS: 36 packed handoff boundary cases and all measured frontier profiles\n";
 }

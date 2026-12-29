@@ -71,7 +71,7 @@ for ln in range(14, 23):
 profiles = json.loads((root / "profiles/nvidia.json").read_text())
 
 
-def profile(name, memory, arch, n, p):
+def profile(name, memory, arch, n, p, device=None):
     kind = {"packed": "packed", "three-prime": "three_prime",
             "original-optimized": "original_optimized", "original-opencl": "original_opencl"}[p["implementation"]]
     length = p.get("length", 65536)
@@ -87,6 +87,8 @@ def profile(name, memory, arch, n, p):
         str(p.get("matrix_mad", False)).lower(),
         str(p.get("inline_converter", False)).lower(),
     ]
+    if device:
+        fields.extend([device.get("l2_bytes", 0), device.get("multiprocessors", 0)])
     return (
         "{"
         + json.dumps(name)
@@ -110,7 +112,7 @@ for table in ["device_profiles", "architecture_profiles", "project_profiles"]:
         for d in profiles["devices"]:
             for n, p in d["projects"].items():
                 entries.append(
-                    profile(d["name"], d["memory_gib"], d["architecture"], n, p)
+                    profile(d["name"], d["memory_gib"], d["architecture"], n, p, d)
                 )
     elif table == "architecture_profiles":
         for arch, projects in profiles["architectures"].items():

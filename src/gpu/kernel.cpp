@@ -126,6 +126,8 @@ std::string source(uint32_t base, const kernel_plan &plan, unsigned fields, cons
     const auto projection = project_digits(a);
     define("CORE", projection.fields);
     if (projection.fields) {
+        if (plan.use_in_place(fields))
+            define("IN_PLACE", 1);
         header << "#define PG_PROJECTION {" << array(projection.encode) << "," << array(projection.encodeq)
                << "," << array(projection.tail) << "," << array(projection.unit) << ","
                << array(projection.coefficient) << "," << array(projection.radix) << ","

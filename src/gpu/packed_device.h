@@ -18,7 +18,7 @@ class packed_device {
     cl_program program_{};
     std::array<cl_kernel, 3> transforms_{};
     std::array<cl_kernel, 2> converters_{};
-    cl_kernel encode_{}, decode_{}, repair_{};
+    cl_kernel edges_{}, encode_{}, decode_{}, repair_{};
     cl_mem state_[2]{}, roots_{}, digits_{}, carries_{}, error_{};
 
     static void check(cl_int code, const char *where) {
@@ -79,7 +79,7 @@ class packed_device {
         if (queue_) clFinish(queue_);
         for (auto fn : transforms_) if (fn) clReleaseKernel(fn);
         for (auto fn : converters_) if (fn) clReleaseKernel(fn);
-        for (auto fn : {encode_, decode_, repair_}) if (fn) clReleaseKernel(fn);
+        for (auto fn : {edges_, encode_, decode_, repair_}) if (fn) clReleaseKernel(fn);
         for (auto mem : {state_[0], state_[1], roots_, digits_, carries_, error_})
             if (mem) clReleaseMemObject(mem);
         if (program_) clReleaseProgram(program_);
@@ -122,6 +122,7 @@ class packed_device {
             check(code, "create context");
             queue_ = clCreateCommandQueue(context_, device, 0, &code);
             check(code, "create in-order queue");
+            const bool in_place = source.find("#define PG_IN_PLACE 1\n") != std::string::npos;
             const char *text = source.data();
             const size_t length = source.size();
             program_ = clCreateProgramWithSource(context_, 1, &text, &length, &code);
@@ -138,6 +139,7 @@ class packed_device {
             for (unsigned i = 0; i < 3; ++i) transforms_[i] = kernel(transform_names[i]);
             converters_[0] = kernel("packed_convert_dup0");
             converters_[1] = kernel("packed_convert_dup1");
+            if (in_place) edges_ = kernel("packed_edges");
             encode_ = kernel("packed_encode");
             decode_ = kernel("packed_decode");
             repair_ = kernel("packed_repair");
@@ -150,6 +152,7 @@ class packed_device {
                 if (threads > maximum || shared > local_memory)
                     throw std::runtime_error("Compiled kernel exceeds device resources");
             };
+            if (edges_) validate(edges_, 128);
             validate(transforms_[0], outer_threads_);
             validate(transforms_[1], inner_threads_);
             validate(transforms_[2], outer_threads_);
@@ -244,8 +247,11 @@ class packed_device {
         launch(transforms_[0], {input, roots_}, global, outer_threads_);
         launch(transforms_[1], {input, roots_}, global, inner_threads_);
         launch(transforms_[2], {input, roots_}, global, outer_threads_);
-        launch(converters_[doubled ? 1 : 0], {input, output}, ((n + 29) / 30 + 3) / 4 * 128, 128);
-        current_ ^= 1;
+        const size_t blocks = (n + 119) / 120;
+        if (edges_)
+            launch(edges_, {input, output}, (2 * fields_ * blocks + 127) / 128 * 128, 128);
+        launch(converters_[doubled ? 1 : 0], {input, output}, blocks * 128, 128);
+        if (!edges_) current_ ^= 1;
         // Submit periodically without waiting, so host enqueue and GPU execution overlap.
         if (++queued_ == 8) {
             check(clFlush(queue_), "flush queue");
