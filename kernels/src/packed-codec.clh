@@ -28,6 +28,10 @@ __kernel void packed_encode(__global const int *digits, __global uint *state,
         if (value >= p)
             value -= p;
     }
+#if PG_CORE
+    if (field < PG_CORE)
+        value = pg_shoup(value, pg_digit.encode[field], pg_digit.encodeq[field], p);
+#endif
     state[index] = value;
 }
 __kernel void packed_decode(__global const uint *state, __global int *digits, __global int *carries,

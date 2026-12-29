@@ -211,7 +211,7 @@ def parameters(
         [v[0] for v in rows],
         [v[1] for v in rows],
         [v[2] for v in rows],
-        iv,
+        iv.copy(),
         [i * R // a for i, a in zip(iv, p)],
     ]
     quant = [qi, qw, qpi, qpw, [x % 2**64 for x in ti], tw, tpi % 2**64, tpw]
@@ -235,6 +235,50 @@ def parameters(
         tpi_exact=tpi,
         bounds=redbounds,
     )
+
+
+def projection(a):
+    """Return the shorter digit CRT only if every row meets its bound."""
+    primes, B = a["params"][0], a["B"]
+    D, K = R // 4, len(primes)
+    A, delta = 1, Fraction(0)
+    for h, p in enumerate(primes, 1):
+        A *= p
+        delta += Fraction(D - p, D)
+        if Fraction(a["limit"], A) + delta < Fraction(1, 2):
+            break
+    if h == K:
+        return []
+    H = a["H"] + [a["P"]]
+    Q = [near(x * R, B) for x in H]
+    tail = [near(x * R, B * B) % (R * R) for x in H]
+    limits = [p // 2 for p in primes] + [(K + 1) // 2]
+    core = primes[:h]
+    encode = [pow(A // p, -1, p) for p in core]
+    quotient, extension = [], []
+    for p in core:
+        row = [ctr(q, p) for q in Q]
+        bound = R // 2 + a["Tmax"] * abs(ctr(R, p))
+        bound += sum(x * abs(y) for x, y in zip(limits, row))
+        if bound >= 5 * p * R // 4:
+            return []
+        quotient.append(row)
+    for p in primes[h:]:
+        row = [ctr(R * (A // x), p) for x in core] + [ctr(R * A, p)]
+        if sum(x * abs(y) for x, y in zip(core + [h], row)) >= 2 * p * R:
+            return []
+        extension.append(row)
+    return [
+        encode,
+        [x * R // p for x, p in zip(encode, core)],
+        tail,
+        [ctr(R, p) for p in core],
+        [ctr(R * x * v, p) for x, v, p in zip(encode, H, core)],
+        [ctr(R * x * B, p) for x, p in zip(encode, core)],
+        [ctr(R * x, p) for x, p in zip(encode, core)],
+        quotient,
+        extension,
+    ]
 
 
 def admit_profile(base, fields, bits=32, **kwargs):
@@ -551,6 +595,20 @@ def program(
             + str(roots[i])
             + "\n"
         )
+    projected = projection(a)
+    core = len(projected[0]) if projected else 0
+    header += f"#define PG_CORE {core}\n"
+    if core:
+        header += "#define PG_PROJECTION " + c_array(projected) + "\n"
+        params = a["params"]
+        for j in range(core):
+            p = pool[j]
+            undo = pow(projected[0][j], -1, p)
+            params[13][j] = params[13][j] * undo % p
+            params[14][j] = params[13][j] * R // p
+            for dup in range(2):
+                params[2][dup][j] = params[2][dup][j] * undo**2 % p
+        params[3] = [[near(x * R, p) for x, p in zip(row, pool)] for row in params[2]]
     structures = """typedef struct {
     uint p[PG_K], pinv[PG_K], scale[2][PG_K], scaleq[2][PG_K],
          h[PG_K], hq[PG_K], binv[PG_K], binvq[PG_K], b[PG_K], bq[PG_K];

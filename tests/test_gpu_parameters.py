@@ -52,6 +52,55 @@ for base in [28000000, 30000000]:
     for fields in range(10, 18):
         for ratio in [2, 3, 4]:
             cases.append((base, 65536, 8, ratio, fields))
+# Valid full-width converter whose shorter CRT exceeds the row bound.
+cases.append((106425642, 65536, 16, 4, 32))
+
+
+def check_digits(a, coeff):
+    """Compare the shorter CRT to the original two carries, including both wraps."""
+    enc, _, tail, unit, hc, radix, shift, rows, ext = a["projection"]
+    B, R, D = a["B"], 1 << 32, 1 << 30
+    primes = [a["P"] // h for h in a["H"]]
+    h = len(enc)
+    Q = [reference.near(v * R, B) for v in a["H"] + [a["P"]]]
+
+    def dot(x, y):
+        assert len(x) == len(y)
+        return sum(i * j for i, j in zip(x, y))
+
+    def reduce(x, p):
+        c = reference.ctr(x * pow(p, -1, R), R)
+        assert (x - c * p) % R == 0
+        return (x - c * p) // R
+
+    def prev(x, j):
+        return x[j - 1] if j else -x[-1]
+
+    t, V, T, low = [], [], [], []
+    for c in coeff:
+        u = [reference.ctr(c * iv, p) for iv, p in zip(a["iv"], primes)]
+        u.append(-reference.near(sum(u), D))
+        t.append(u)
+        V.append(reference.near(dot(u, Q), R))
+        T.append(reference.ctr(reference.near(dot(u, tail), R), R))
+        low.append(reference.ctr(dot(u, Q), R))
+    mid = [v - B * w for v, w in zip(V, T)]
+    digits = [[] for _ in coeff]
+    for i, p in enumerate(primes[:h]):
+        w = [reduce(dot(u, rows[i]) - low[j] + prev(T, j) * unit[i], p)
+             for j, u in enumerate(t)]
+        for j, u in enumerate(t):
+            y = u[i] * hc[i] - w[j] * radix[i] + prev(w, j) * shift[i]
+            assert 4 * abs(w[j]) < 7 * p and 2 * abs(y) < p * R
+            digits[j].append(reduce(y, p) % p)
+    for j, z in enumerate(digits):
+        d = coeff[j] - B * V[j] + prev(mid, j) + (T[j - 2] if j >= 2 else -T[j - 2])
+        assert z == [d * x % p for x, p in zip(enc, primes)]
+        terms = z + [-reference.near(sum(z), D)]
+        for p, row in zip(primes[h:], ext):
+            assert reduce(dot(terms, row), p) % p == d % p
+
+
 lines, expected = [], []
 for base, length, pack, ratio, fields in cases:
     primes = reference.field_pool(fields, length)[0]
@@ -86,7 +135,7 @@ process = subprocess.run(
 )
 actual = [json.loads(line) for line in process.stdout.splitlines()]
 assert len(actual) == len(expected)
-accepted = 0
+accepted = projected = 0
 for case, a, b in zip(cases, actual, expected):
     assert a["accepted"] == (b is not None), (case, a, b is not None)
     if b is None:
@@ -114,6 +163,12 @@ for case, a, b in zip(cases, actual, expected):
     assert a["extra_tail"] == list(reference.split_fraction(b["P"], b["B"] ** 2, 32))
     assert a["bm"] == b["params"][10] and a["epm"] == b["params"][11]
     assert a["matrix"] == b["params"][12], case
+    assert a["projection"] == reference.projection(b), case
+    if a["projection"]:
+        projected += 1
+        maximum = 2 * case[1] * b["limit"] ** 2
+        check_digits(a, [maximum, -maximum, 0, -1, 1, rng.randint(-maximum, maximum)])
+assert 0 < projected < accepted
 print(
     json.dumps(
         dict(

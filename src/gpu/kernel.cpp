@@ -1,5 +1,5 @@
 #include "kernel.h"
-#include "parameters.h"
+#include "projection.h"
 #include "checkpoint.h"
 #include "bounds.h"
 #include <gpu/embedded_kernels.h>
@@ -122,6 +122,16 @@ std::string source(uint32_t base, const kernel_plan &plan, unsigned fields, cons
     define("BASE", base);
     define("BITS", 32);
     define("GROUPS", a.groups);
+    define("MATRIX_MAD", plan.matrix_mad);
+    const auto projection = project_digits(a);
+    define("CORE", projection.fields);
+    if (projection.fields) {
+        header << "#define PG_PROJECTION {" << array(projection.encode) << "," << array(projection.encodeq)
+               << "," << array(projection.tail) << "," << array(projection.unit) << ","
+               << array(projection.coefficient) << "," << array(projection.radix) << ","
+               << array(projection.shift) << "," << array(projection.quotient) << ","
+               << array(projection.extension) << "}\n";
+    }
     define("DIGIT_RATIO", a.ratio);
     define("CODEC_LIMBS", limbs);
     for (unsigned j = 0; j < fields; ++j)
@@ -173,17 +183,20 @@ typedef struct {
 } PgQuant;
 )";
     std::vector<std::vector<integer>> scale(2), scaleq(2);
-    std::vector<integer> h, hq, binv, binvq, b, bq, decodeq;
+    std::vector<integer> h, hq, binv, binvq, b, bq, decode, decodeq;
     for (unsigned j = 0; j < fields; ++j) {
         const integer &prime = a.primes[j];
-        // Fold the inverse NTT scale into both Shoup factors. The Montgomery
-        // product by 2R^2/N contributes 2R/N. Decoding has no inverse NTT.
+        // A projected field stores lambda times the digit. Decoding
+        // removes one factor of lambda, the inverse transform removes two.
+        const integer undo = j < projection.fields ? inverse(projection.encode[j], prime) : integer(1);
         const integer norm = 2 * unit * inverse(integer(plan.length), prime);
-        decodeq.push_back(a.inverses[j] * unit / prime);
+        decode.push_back(mod(a.inverses[j] * undo, prime));
+        decodeq.push_back(decode.back() * unit / prime);
         for (unsigned d = 0; d < 2; ++d) {
-            const integer v = mod(a.inverses[j] * norm * (d + 1), prime);
+            const integer v = mod(decode.back() * undo * norm * (d + 1), prime);
             scale[d].push_back(v);
-            scaleq[d].push_back(v * unit / prime);
+            scaleq[d].push_back(projection.fields ? nearest(v * unit, prime)
+                                                  : integer(v * unit / prime));
         }
         h.push_back(mod(a.cofactors[j], prime));
         hq.push_back(h.back() * unit / prime);
@@ -196,7 +209,7 @@ typedef struct {
                          array(scaleq) + "," + array(h) + "," + array(hq) + "," + array(binv) + "," +
                          array(binvq) + "," + array(b) + "," + array(bq) + "," + array(a.radix_montgomery) +
                          "," + array(a.extra_montgomery) + "," + array(a.matrix) + "," +
-                         array(a.inverses) + "," + array(decodeq) + "}";
+                         array(decode) + "," + array(decodeq) + "}";
     auto ti = column(a.tail, false);
     const integer u64 = integer(1) << 64;
     for (auto &v : ti)
@@ -223,13 +236,6 @@ typedef struct {
     structures += "__constant uint pg_codec_p[PG_CODEC_LIMBS]=" + unsigned_array(words(a.modulus)) + ";\n";
     structures += "__constant uint pg_codec_bq[PG_K]=" + unsigned_array(division) + ";\n";
     std::string converter = embedded::converter;
-    if (plan.matrix_mad) {
-        replace(converter, "INLINE uint pg_shoup(",
-                "INLINE long pg_mad(long a,int x,int y){long z;asm(\"mad.wide.s32 "
-                "%0,%1,%2,%3;\":\"=l\"(z):\"r\"(x),\"r\"(y),\"l\"(a));return z;}\nINLINE uint pg_shoup(");
-        replace(converter, "dot += (long)t[k] * pg_cp.matrix[f][k];",
-                "dot = pg_mad(dot,t[k],pg_cp.matrix[f][k]);");
-    }
     if (plan.inline_converter)
         replace(converter, "INLINE void pg_convert(",
                 "INLINE __attribute__((always_inline)) void pg_convert(");

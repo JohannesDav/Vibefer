@@ -1,4 +1,4 @@
-#include "../src/gpu/parameters.h"
+#include "../src/gpu/projection.h"
 #include <iostream>
 
 using namespace gpu_gfn;
@@ -59,6 +59,19 @@ int main() {
             emit(a.extra_montgomery);
             std::cout << ",\"matrix\":";
             emit(a.matrix);
+            const auto x = project_digits(a);
+            std::cout << ",\"projection\":[";
+            if (x.fields) {
+                for (const auto *column : {&x.encode, &x.encodeq, &x.tail, &x.unit, &x.coefficient,
+                                           &x.radix, &x.shift}) {
+                    emit(*column);
+                    std::cout << ',';
+                }
+                emit(x.quotient);
+                std::cout << ',';
+                emit(x.extension);
+            }
+            std::cout << ']';
             std::cout << "}\n";
         } catch (const std::invalid_argument &) {
             std::cout << "{\"accepted\":false}\n";

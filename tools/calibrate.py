@@ -492,12 +492,7 @@ def main():
             if packed:
                 best = min(packed, key=lambda c: c["us"])
                 code = Path(best["extra"]["GENEFER_PACKED_KERNEL"]).read_text()
-                needle_dot = "dot += (long)t[k] * pg_cp.matrix[f][k];"
-                assert code.count(needle_dot) == 1
-                helper = 'INLINE long pg_mad(long a,int x,int y){long z;asm("mad.wide.s32 %0,%1,%2,%3;":"=l"(z):"r"(x),"r"(y),"l"(a));return z;}\n'
-                code = code.replace(
-                    "INLINE uint pg_shoup(", helper + "INLINE uint pg_shoup("
-                ).replace(needle_dot, "dot = pg_mad(dot,t[k],pg_cp.matrix[f][k]);")
+                code = "#define PG_MATRIX_MAD 1\n" + code
                 name = best["name"] + "-mad"
                 path = out / f"n{n}-{name}.cl"
                 path.write_text(code)
