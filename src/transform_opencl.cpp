@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include "ocl.h"
 #include "transform.h"
+#include "ntt_roots.h"
 #include "ocl/kernel.h"
 
 namespace original_opencl {

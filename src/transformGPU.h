@@ -14,6 +14,7 @@ Please give feedback to the authors if improvement is realized. It is distribute
 
 #include "ocl.h"
 #include "transform.h"
+#include "ntt_roots.h"
 
 #include "ocl/kernel.h"
 #if defined(GENEFER_GENERAL_OPENCL)
@@ -1059,39 +1060,9 @@ public:
 		_pEngine->allocMemory();
 		_pEngine->createKernels(b);
 
-		std::unique_ptr<ZP1[]> wr1(new ZP1[size]);
-		std::unique_ptr<ZP2[]> wr2(new ZP2[size]);
-		for (size_t s = 1; s < size / 2; s *= 2)
-		{
-			const ZP1 r_s1 = ZP1::primroot_n(4 * s);
-			const ZP2 r_s2 = ZP2::primroot_n(4 * s);
-			for (size_t j = 0; j < s; ++j)
-			{
-				const size_t sj = s + j, sji = s + (s - j - 1);
-				const size_t e = bitRev(j, 2 * s) + 1;
-				wr1[size / 2 + sji] = wr1[sj] = r_s1.pow(e);
-				wr2[size / 2 + sji] = wr2[sj] = r_s2.pow(e);
-			}
-		}
-		_pEngine->writeMemory_w(wr1.get(), 0);
-		_pEngine->writeMemory_w(wr2.get(), 1);
-
-
-
-		if (RNS_SIZE == 3)
-		{
-			std::unique_ptr<ZP3[]> wr3(new ZP3[size]);
-			for (size_t s = 1; s < size / 2; s *= 2)
-			{
-				const ZP3 r_s3 = ZP3::primroot_n(4 * s);
-				for (size_t j = 0; j < s; ++j)
-				{
-					wr3[size / 2 + s + (s - j - 1)] = wr3[s + j] = r_s3.pow(bitRev(j, 2 * s) + 1);
-				}
-			}
-			_pEngine->writeMemory_w(wr3.get(), 2);
-
-		}
+		ntt_roots::write<ZP1>(*_pEngine, size, 0);
+		ntt_roots::write<ZP2>(*_pEngine, size, 1);
+		if (RNS_SIZE == 3) ntt_roots::write<ZP3>(*_pEngine, size, 2);
 
 #if defined(TUNE)
 		_pEngine->tune();

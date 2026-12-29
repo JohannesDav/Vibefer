@@ -32,11 +32,6 @@ class packed_device {
             if (k & 1) out = out * x % p;
         return uint32_t(out);
     }
-    static unsigned reverse(unsigned j, unsigned size) {
-        unsigned value = 0;
-        for (; size > 1; size >>= 1, j >>= 1) value = 2 * value + (j & 1);
-        return value;
-    }
     static unsigned literal(const std::string &source, const std::string &name) {
         std::smatch m;
         if (!std::regex_search(source, m, std::regex("#define\\s+" + name + "\\s+(\\d+)")))
@@ -163,6 +158,7 @@ class packed_device {
             digits_ = buffer(size_t(packed_digits_) * n * 4);
             carries_ = buffer(n * 4);
             error_ = buffer(4);
+            std::vector<uint32_t> roots(root_words_);
             std::vector<uint32_t> roots32(root_bits_ == 32 ? size_t(fields_) * root_words_ : 0);
             std::vector<uint64_t> roots64(root_bits_ == 64 ? size_t(fields_) * root_words_ : 0);
             for (unsigned field = 0; field < fields_; ++field) {
@@ -171,18 +167,16 @@ class packed_device {
                 if (uint64_t(p) * 4 >= (uint64_t(1) << 32) || (p - 1) % n ||
                     power(generator, (p - 1) / 2, p) == 1)
                     throw std::runtime_error("Invalid packed transform field");
-                for (unsigned s = 1; s < n / 2; s *= 2) {
-                    uint32_t root = power(generator, (p - 1) / (4 * s), p);
-                    for (unsigned j = 0; j < s; ++j) {
-                        uint32_t w = power(root, reverse(j, 2 * s) + 1, p),
-                                 q = (uint64_t(w) << 32) / p;
-                        if (root_bits_ == 32) {
-                            roots32[size_t(field) * root_words_ + s + j] = q;
-                        } else {
-                            uint64_t word = uint64_t(w) | (uint64_t(q) << 32);
-                            roots64[size_t(field) * root_words_ + s + j] = word;
-                        }
-                    }
+                ntt_roots::build(roots.data(), n,
+                                 [=](unsigned order) { return power(generator, (p - 1) / order, p); },
+                                 [=](uint32_t x, uint32_t y) { return uint32_t(uint64_t(x) * y % p); });
+                for (unsigned j = 1; j < root_words_; ++j) {
+                    const uint32_t w = roots[j], q = (uint64_t(w) << 32) / p;
+                    const size_t index = size_t(field) * root_words_ + j;
+                    if (root_bits_ == 32)
+                        roots32[index] = q;
+                    else
+                        roots64[index] = uint64_t(w) | (uint64_t(q) << 32);
                 }
             }
             if (root_bits_ == 32) write(roots_, roots32.data(), roots32.size() * 4);
