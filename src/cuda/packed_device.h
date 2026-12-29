@@ -21,7 +21,7 @@ class packed_device {
     CUdeviceptr state_[2]{}, roots_{}, digits_{}, carries_{}, error_{};
     std::array<CUfunction, 3> transforms_{};
     std::array<CUfunction, 2> converters_{};
-    CUfunction encode_{}, decode_{}, repair_{}, to_register_{}, from_register_{};
+    CUfunction edges_{}, encode_{}, decode_{}, repair_{}, to_register_{}, from_register_{};
     std::map<unsigned, CUgraphExec> graphs_;
 
     static uint32_t power(uint32_t x, uint64_t k, uint32_t p) {
@@ -118,6 +118,20 @@ class packed_device {
                                               previous ? 1 : 0, &p));
         previous = node;
     }
+    // Saving the edges costs a launch. Use it only if one state fits
+    // in L2 but two do not. Below about 48 warps of work per SM the
+    // extra launch can cost more than the traffic it saves.
+    bool useInPlace() const {
+        int cache = 0, units = 0;
+        if (cuDeviceGetAttribute(&cache, CU_DEVICE_ATTRIBUTE_L2_CACHE_SIZE, device_) != CUDA_SUCCESS ||
+            cuDeviceGetAttribute(&units, CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT, device_) != CUDA_SUCCESS ||
+            cache <= 0 || units <= 0)
+            return false;
+        const uint64_t bytes = uint64_t(fields_) * n * sizeof(uint32_t);
+        return bytes <= unsigned(cache) && 2 * bytes > unsigned(cache) && n >= uint64_t(units) * 48 * 32;
+    }
+    unsigned convertBlocks() const { return (n + 119) / 120; }
+    unsigned edgeBlocks() const { return (2 * fields_ * convertBlocks() + 127) / 128; }
     void flush() {
         if (!pending_)
             return;
@@ -129,7 +143,7 @@ class packed_device {
                 cuda_check(cuGraphCreate(&graph, 0));
                 CUgraphNode previous{};
                 for (unsigned i = 0; i < 8; ++i) {
-                    unsigned index = start_ ^ (i & 1), bit = (mask_ >> i) & 1;
+                    unsigned index = edges_ ? 0 : start_ ^ (i & 1), bit = (mask_ >> i) & 1;
                     CUdeviceptr input = state_[index], output = state_[index ^ 1], roots = roots_;
                     void *transformArgs[] = {&input, &roots};
                     void *convertArgs[] = {&input, &output};
@@ -139,8 +153,9 @@ class packed_device {
                             inner_threads_, transformArgs);
                     addNode(graph, previous, transforms_[2], fields_ * n / 16 / outer_threads_,
                             outer_threads_, transformArgs);
-                    addNode(graph, previous, converters_[bit], ((n + 29) / 30 + 3) / 4, 128,
-                            convertArgs);
+                    if (edges_)
+                        addNode(graph, previous, edges_, edgeBlocks(), 128, convertArgs);
+                    addNode(graph, previous, converters_[bit], convertBlocks(), 128, convertArgs);
                 }
                 cuda_check(cuGraphInstantiate(&exec, graph, 0));
                 cuda_check(cuGraphDestroy(graph));
@@ -148,14 +163,16 @@ class packed_device {
             cuda_check(cuGraphLaunch(exec, stream_));
         } else
             for (unsigned i = 0; i < pending_; ++i) {
-                unsigned index = start_ ^ (i & 1), bit = (mask_ >> i) & 1;
+                unsigned index = edges_ ? 0 : start_ ^ (i & 1), bit = (mask_ >> i) & 1;
                 CUdeviceptr input = state_[index], output = state_[index ^ 1], roots = roots_;
                 void *args[] = {&input, &roots};
                 void *convert[] = {&input, &output};
                 launch(transforms_[0], fields_ * n / 16 / outer_threads_, outer_threads_, args);
                 launch(transforms_[1], fields_ * n / 16 / inner_threads_, inner_threads_, args);
                 launch(transforms_[2], fields_ * n / 16 / outer_threads_, outer_threads_, args);
-                launch(converters_[bit], ((n + 29) / 30 + 3) / 4, 128, convert);
+                if (edges_)
+                    launch(edges_, edgeBlocks(), 128, convert);
+                launch(converters_[bit], convertBlocks(), 128, convert);
             }
         pending_ = 0;
         mask_ = 0;
@@ -226,6 +243,10 @@ class packed_device {
                 throw std::runtime_error("Cannot match packed OpenCL and CUDA GPU");
             cuda_check(cuDevicePrimaryCtxRetain(&context_, device_));
             cuda_check(cuCtxSetCurrent(context_));
+            const bool in_place = source.find("#define PG_CORE ") != std::string::npos &&
+                                  literal(source, "PG_CORE") && useInPlace();
+            if (in_place)
+                source.insert(0, "#define PG_IN_PLACE 1\n");
             std::string binary = compile(cldevice, source);
             cuda_check(cuCtxSetCurrent(context_));
             cuda_check(cuModuleLoadData(&module_, binary.c_str()));
@@ -238,6 +259,8 @@ class packed_device {
             for (unsigned i = 0; i < 2; ++i)
                 cuda_check(cuModuleGetFunction(
                     &converters_[i], module_, i ? "packed_convert_dup1" : "packed_convert_dup0"));
+            if (in_place)
+                cuda_check(cuModuleGetFunction(&edges_, module_, "packed_edges"));
             cuda_check(cuModuleGetFunction(&encode_, module_, "packed_encode"));
             cuda_check(cuModuleGetFunction(&decode_, module_, "packed_decode"));
             cuda_check(cuModuleGetFunction(&repair_, module_, "packed_repair"));
@@ -252,6 +275,8 @@ class packed_device {
                 if(max_threads<int(threads) || shared_bytes<0 || uint64_t(shared_bytes)>local_memory)
                     throw std::runtime_error("Compiled kernel exceeds device resources");
             };
+            if (edges_)
+                validate_function(edges_, 128);
             validate_function(transforms_[0],outer_threads_);
             validate_function(transforms_[1],inner_threads_);
             validate_function(transforms_[2],outer_threads_);
@@ -391,7 +416,8 @@ class packed_device {
             start_ = current_;
         mask_ |= (unsigned(doubled) << pending_);
         ++pending_;
-        current_ ^= 1;
+        if (!edges_)
+            current_ ^= 1;
         if (pending_ == 8)
             flush();
     }

@@ -40,18 +40,38 @@ INLINE long pg_mad(long acc, int x, int y) {
     return acc + (long)x * y;
 #endif
 }
-INLINE void pg_convert(__global const uint *in, __global uint *out, const int dup, const uint tid) {
+#if PG_IN_PLACE
+// A block writes 4 * 30 digits. Only its first two inputs belong to
+// another block. Snapshot those in the spare array before any writes.
+#define PG_EDGES (2 * ((N_SZ + 119) / 120))
+__kernel __attribute__((reqd_work_group_size(128, 1, 1))) void
+packed_edges(__global const uint *in, __global uint *edges) {
+    const uint k = get_global_id(0);
+    if (k < PG_K * PG_EDGES) {
+        const uint f = k / PG_EDGES, i = k % PG_EDGES;
+        const uint src = (120 * (i / 2) + (i & 1) - 2) & (N_SZ - 1);
+        edges[k] = in[f * N_SZ + src];
+    }
+}
+#endif
+INLINE void pg_convert(__global uint *in, __global uint *out, const int dup, const uint tid) {
     const int lane = tid & 31, j = (int)(tid >> 5) * 30 + lane - 2;
-    int src = j;
-    if (src < 0)
-        src += N_SZ;
-    if (src >= N_SZ)
-        src -= N_SZ;
+#if PG_IN_PLACE
+    const uint thread = tid & 127;
+    const bool edge = thread < 2;
+    __global const uint *input = edge ? out : in;
+    const uint stride = edge ? PG_EDGES : N_SZ;
+    // Padded lanes must also stay inside their own block.
+    const uint src = edge ? 2 * (tid / 128) + thread : min((uint)j, N_SZ - 1u);
+#else
+    __global const uint *input = in;
+    const uint stride = N_SZ, src = (uint)j & (N_SZ - 1);
+#endif
     int t[PG_K];
     long sum = 0;
 #pragma unroll
     for (int f = 0; f < PG_K; ++f) {
-        const uint p = pg_cp.p[f], x = in[f * N_SZ + src];
+        const uint p = pg_cp.p[f], x = input[f * stride + src];
 #if PG_CORE
         // With q = round(wR/p), x < R gives -p/2 < xw - p*floor(xq/R) < 3p/2.
         int v = as_int(x * pg_cp.scale[dup][f] - mul_hi(x, pg_cp.scaleq[dup][f]) * p);
@@ -62,6 +82,12 @@ INLINE void pg_convert(__global const uint *in, __global uint *out, const int du
 #endif
         sum += t[f];
     }
+#if PG_IN_PLACE
+    // Every lane participates, including the two readers per warp and
+    // the padded tail. No lane may overwrite a neighbor's input early.
+    barrier(CLK_GLOBAL_MEM_FENCE);
+    out = in;
+#endif
     const int m = (int)((sum + (1l << (PG_PRIME_BITS-1))) >> PG_PRIME_BITS);
 #if PG_CORE
     // V = round(t.Q/R), T = round(t.J/R), including t[K] = -m.
@@ -172,10 +198,10 @@ INLINE void pg_convert(__global const uint *in, __global uint *out, const int du
 #endif
 }
 __kernel __attribute__((reqd_work_group_size(128, 1, 1))) void
-packed_convert_dup0(__global const uint *in, __global uint *out) {
+packed_convert_dup0(__global uint *in, __global uint *out) {
     pg_convert(in, out, 0, (uint)get_global_id(0));
 }
 __kernel __attribute__((reqd_work_group_size(128, 1, 1))) void
-packed_convert_dup1(__global const uint *in, __global uint *out) {
+packed_convert_dup1(__global uint *in, __global uint *out) {
     pg_convert(in, out, 1, (uint)get_global_id(0));
 }
