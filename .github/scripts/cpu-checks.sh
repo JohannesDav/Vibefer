@@ -14,6 +14,8 @@ g++ -std=c++17 -O2 -Isrc -Ibuild/tests/generated "tests/${backend}_profiles.cpp"
 g++ -std=c++17 -O2 -Isrc -Ibuild/tests/generated "tests/${backend}_handoff.cpp" \
     "src/${backend}/kernel.cpp" -lgmp -o build/tests/handoff
 ./build/tests/handoff
+g++ -std=c++17 -O2 -Isrc tests/ntt_roots.cpp -o build/tests/ntt-roots
+./build/tests/ntt-roots
 if [[ "$(g++ -dumpmachine)" == x86_64-* ]]; then
     mkdir -p build/tests/cpu
     cpu_objects=(transform_{sse2,sse4,avx,fma,512,i32}.o)
