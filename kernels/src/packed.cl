@@ -1521,8 +1521,8 @@ INLINE void mul_8(const uint2_32 pq, __local VTYPE *restrict const Z, const sz_t
 
 #define DECLARE_VARP_REGv2() __global const uint2_32 *restrict const zp = &zpg[4 * mid];
 
-#define DECLARE_VAR_REGv4()                                                                        \
-    const sz_t gid = (sz_t)get_global_id(0), lid = gid >> (LN_SZ - 4),                             \
+#define DECLARE_VAR_REGv4(index)                                                                   \
+    const sz_t gid = (sz_t)(index), lid = gid >> (LN_SZ - 4),                                      \
                mid = gid & ~((N_SZ / 16) - 1), id = gid % (N_SZ / 16);                             \
     const uint2_32 pq = g_pq[lid];                                                                 \
     __global uint4_32 *restrict const z = &zg[4 * mid];                                            \
@@ -1531,7 +1531,7 @@ INLINE void mul_8(const uint2_32 pq, __local VTYPE *restrict const Z, const sz_t
 #define DECLARE_VARP_REGv4() __global const uint4_32 *restrict const zp = &zpg[4 * mid];
 
 #if VSIZE == 4
-#define DECLARE_VAR_REG DECLARE_VAR_REGv4
+#define DECLARE_VAR_REG() DECLARE_VAR_REGv4(get_global_id(0))
 #define DECLARE_VARP_REG DECLARE_VARP_REGv4
 #elif VSIZE == 2
 #define DECLARE_VAR_REG DECLARE_VAR_REGv2

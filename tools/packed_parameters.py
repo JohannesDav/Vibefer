@@ -421,7 +421,10 @@ def inner_source(inner):
         "__kernel __attribute__((reqd_work_group_size(PG_INNER_THREADS,1,1)))",
         "void packed_square1024(__global VTYPE *restrict const zg, __global const root_word_t *restrict const wg) {",
         f"__local VTYPE Z[{L} * PG_INNER_BLOCKS];",
-        "DECLARE_VAR_REG();",
+        # Visit the blocks most recently written by the forward transform first.
+        # Only the block order changes. The lane order inside each block is fixed.
+        "const sz_t block_start=get_global_id(0)-get_local_id(0);",
+        "DECLARE_VAR_REGv4(PG_K*(N_SZ/16)-PG_INNER_THREADS-block_start+get_local_id(0));",
         f"const sz_t local_id=id%({threads}*PG_INNER_BLOCKS), group_id=id/({threads}*PG_INNER_BLOCKS);",
         f"const sz_t start=(local_id & ~({threads}-1))*4, t=local_id%{threads};",
         f"const sz_t k=group_id*{L}*PG_INNER_BLOCKS+start+t;",
