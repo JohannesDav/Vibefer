@@ -8,15 +8,15 @@ Based on Yves Gallot’s work in [genefer](https://github.com/galloty/genefer22)
 
 PrimeGrid uses genefer to test numbers of the form b<sup>2<sup>n</sup></sup> + 1 (generalized Fermat numbers) for primality. Vibefer changes only the GPU version, and only on NVIDIA cards. It targets PrimeGrid’s GFN-16 to GFN-23 subprojects, where n is 16 to 23. The test itself, the proofs and the error checks are all Gallot’s work. This fork only changes how the arithmetic runs on the GPU (see [exactness and fallbacks](#exactness-and-fallbacks)).
 
-On the NVIDIA cards we tested, complete tests ran **1.2 to 2.9 times as fast** with this fork.
+On the NVIDIA cards we tested, complete tests ran **1.2 to 3.5 times as fast** with this fork.
 
 | GPU | GFN-16 | GFN-17 | GFN-18 | GFN-19 | GFN-20 | GFN-21 | GFN-22 | GFN-23 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| RTX 2080 Ti | 1.3× | 1.4× | 1.6× | 2.1× | — | — | — | — |
-| RTX 3090 | 1.2× | 1.5× | 1.6× | 2.0× | 2.2× | 2.6× | — | — |
-| RTX 4060 Ti | 1.3× | 1.5× | 1.7× | 1.9× | 2.2× | 2.9× | — | — |
-| RTX 5070 | 1.3× | 1.5× | 1.6× | 1.8× | 2.1× | 2.4× | — | — |
-| RTX 5090 | 1.3× | 1.6× | 1.6× | 1.7× | 1.9× | 2.4× | 2.2× | — |
+| RTX 2080 Ti | 1.2× | 1.4× | 1.8× | 2.5× | — | — | — | — |
+| RTX 3090 | 1.5× | 1.6× | 1.8× | 2.2× | 2.7× | 3.0× | — | — |
+| RTX 4060 Ti | 1.3× | 1.7× | 1.9× | 2.3× | 2.5× | 3.5× | — | — |
+| RTX 5070 | 1.6× | 1.7× | 1.8× | 2.1× | 2.5× | 2.8× | — | — |
+| RTX 5090 | 1.2× | 2.0× | 1.6× | 1.9× | 2.2× | 2.5× | 2.5× | — |
 
 Speedup for one complete test compared with [`56905b2`](https://github.com/galloty/genefer22/commit/56905b2339b3fed056fc0c24d2e331d588d028bb) (genefer before the packed-digit changes). A dash means that comparison was not run. See the [full benchmark results](doc/benchmarks.md) for more details.
 

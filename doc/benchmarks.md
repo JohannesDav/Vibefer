@@ -1,6 +1,52 @@
 # Benchmark results
 
-## December 2026 benchmarks
+## Late December 2026 benchmarks
+
+Each comparison runs a complete test of the same candidate on the same machine, once with the original genefer22 and once with this fork. Times include kernel compilation and proof generation for all GFN sizes.
+
+- The original version was compiled from Gallot’s commit [`56905b2`](https://github.com/galloty/genefer22/commit/56905b2339b3fed056fc0c24d2e331d588d028bb) (genefer before the packed-digit changes). This fork was built from [`d7adb7e`](https://github.com/JohannesDav/Vibefer/tree/d7adb7e365588f11a6911985aa615157c257c92e).
+- Both versions ran on Linux, one task at a time.
+- Both versions ran Gallot’s Gerbicz–Li error check. This fork’s optional `--check-certificate` and `--check-tail` checks were off.
+- Each subproject used the same candidate on every GPU, with a round base near PrimeGrid’s search range in November 2026, according to its [project status page](https://www.primegrid.com/server_status_subprojects.php). The bases were 620,000,000 for GFN-16, 520,000,000 for GFN-17-Mega, 100,000,000 for GFN-18, 30,000,000 for GFN-19, 8,000,000 for GFN-20, 2,800,000 for GFN-21 and 660,000 for GFN-22.
+
+Results can differ noticeably between machines with the same GPU, depending for example on drivers, power limits and the rest of the system.
+
+Each cell shows the time in seconds with the original version → with this fork (time saved). A dash means that comparison was not run.
+
+| GPU | GFN-16 | GFN-17 | GFN-18 | GFN-19 |
+|---|---:|---:|---:|---:|
+| RTX 2080 Ti | 52.7 → 45.0 (14.7%) | 122.7 → 88.3 (28.0%) | 380.9 → 211.0 (44.6%) | 1472.3 → 599.1 (59.3%) |
+| RTX 3090 | 41.4 → 28.3 (31.7%) | 109.7 → 67.5 (38.5%) | 316.9 → 179.7 (43.3%) | 1047.0 → 474.4 (54.7%) |
+| RTX 4060 Ti | 42.9 → 34.2 (20.2%) | 111.6 → 67.0 (39.9%) | 352.2 → 184.7 (47.6%) | 1183.3 → 525.7 (55.6%) |
+| RTX 5070 | 25.8 → 16.3 (36.9%) | 74.4 → 43.0 (42.1%) | 227.1 → 125.9 (44.5%) | 758.0 → 354.7 (53.2%) |
+| RTX 5090 | 24.8 → 21.3 (14.3%) | 80.0 → 40.9 (48.8%) | 192.3 → 122.1 (36.5%) | 479.9 → 249.9 (47.9%) |
+
+| GPU | GFN-20 | GFN-21 | GFN-22 | GFN-23 |
+|---|---:|---:|---:|---:|
+| RTX 3090 | 4261.4 → 1587.7 (62.7%) | 18824.5 → 6209.3 (67.0%) | — | — |
+| RTX 4060 Ti | 4272.5 → 1686.4 (60.5%) | 21737.2 → 6197.9 (71.5%) | — | — |
+| RTX 5070 | 2732.0 → 1112.0 (59.3%) | 11191.7 → 4006.0 (64.2%) | — | — |
+| RTX 5090 | 1351.0 → 615.3 (54.5%) | 4944.3 → 1949.1 (60.6%) | 14650.3 → 5839.3 (60.1%) | — |
+
+In every comparison, the two versions wrote identical proof files, and each proof passed Gallot’s certificate check.
+
+### Same-machine comparison with CUDA
+
+Each cell shows the time this OpenCL version saves as a percentage of the time the [CUDA version](https://github.com/JohannesDav/vibefer) saves, both compared with the original genefer22. **100% means both save the same amount of time.** Values above 100% mean OpenCL finished sooner.
+
+Both versions ran on the same machine and shared the same genefer baseline.
+
+| GPU | GFN-16 | GFN-17 | GFN-18 | GFN-19 | GFN-20 | GFN-21 | GFN-22 | GFN-23 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| RTX 2080 Ti | 30% | 66% | 96% | 101% | — | — | — | — |
+| RTX 3090 | 65% | 76% | 85% | 93% | 97% | 99% | — | — |
+| RTX 4060 Ti | 39% | 82% | 92% | 97% | 98% | 100% | — | — |
+| RTX 5070 | 100% | 99% | 96% | 100% | 99% | 100% | — | — |
+| RTX 5090 | 34% | 81% | 61% | 79% | 88% | 93% | 97% | — |
+
+## Early December 2026 benchmarks
+
+These results were measured with an older version of Vibefer and are kept for reference. See the [late December benchmarks](#late-december-2026-benchmarks) for current results.
 
 Each comparison runs a complete test of the same candidate on the same machine, once with the original genefer22 and once with this fork. Times include kernel compilation and proof generation for all GFN sizes.
 
@@ -30,7 +76,7 @@ Each cell shows the time in seconds with the original version → with this fork
 
 In every comparison, the two versions wrote identical proof files, and each proof passed Gallot’s certificate check.
 
-### Same-machine comparison with CUDA
+### Same-machine comparison with CUDA (early December)
 
 Each cell shows the time this OpenCL version saves as a percentage of the time the [CUDA version](https://github.com/JohannesDav/vibefer) saves, both compared with the original genefer22. **100% means both save the same amount of time.** Values above 100% mean OpenCL finished sooner.
 
@@ -46,13 +92,13 @@ Both versions ran on the same machine and shared the same genefer baseline.
 
 ## November 2026 benchmarks
 
-These results were measured with an older version of Vibefer and are kept for reference. See the [December benchmarks](#december-2026-benchmarks) for current results.
+These results were measured with an older version of Vibefer and are kept for reference. See the [late December benchmarks](#late-december-2026-benchmarks) for current results.
 
 Each comparison runs a complete test of the same candidate on the same machine, once with the original genefer22 and once with this fork. Times include proof generation.
 
 - The original version was compiled from Gallot’s commit `56905b2339b3fed056fc0c24d2e331d588d028bb`.
 - Both versions ran Gallot’s Gerbicz–Li error check. This fork’s optional `--check-certificate` and `--check-tail` checks were off.
-- We used the same bases as in the [December benchmarks](#december-2026-benchmarks).
+- We used the same bases as in the [late December benchmarks](#late-december-2026-benchmarks).
 
 Each cell shows the time in seconds with the original version → with this fork (time saved). A dash means we skipped that comparison because of the time and cost involved, not because the combination is unsupported.
 
