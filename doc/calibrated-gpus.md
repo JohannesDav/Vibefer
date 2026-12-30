@@ -25,7 +25,7 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA GeForce RTX 4070 Ti | 12 GB | Ada |
 | NVIDIA GeForce RTX 4070 SUPER | 12 GB | Ada |
 | NVIDIA GeForce RTX 4070 | 12 GB | Ada |
-| NVIDIA GeForce RTX 4070 Laptop GPU† | 8 GB | Ada |
+| NVIDIA GeForce RTX 4070 Laptop GPU | 8 GB | Ada |
 | NVIDIA GeForce RTX 4060 Ti | 16 GB | Ada |
 | NVIDIA GeForce RTX 4060 Ti | 8 GB | Ada |
 | NVIDIA GeForce RTX 4060 | 8 GB | Ada |
@@ -34,7 +34,7 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA GeForce RTX 3090 | 24 GB | Ampere |
 | NVIDIA GeForce RTX 3080 Ti | 12 GB | Ampere |
 | NVIDIA GeForce RTX 3080† | 20 GB | Ampere |
-| NVIDIA GeForce RTX 3080† | 12 GB | Ampere |
+| NVIDIA GeForce RTX 3080 | 12 GB | Ampere |
 | NVIDIA GeForce RTX 3080 | 10 GB | Ampere |
 | NVIDIA GeForce RTX 3070 Ti | 8 GB | Ampere |
 | NVIDIA GeForce RTX 3070 Ti Laptop GPU* | 8 GB | Ampere |
@@ -42,12 +42,13 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA GeForce RTX 3070 Laptop GPU | 8 GB | Ampere |
 | NVIDIA GeForce RTX 3060 Ti | 8 GB | Ampere |
 | NVIDIA GeForce RTX 3060 | 12 GB | Ampere |
+| NVIDIA GeForce RTX 3060 | 8 GB | Ampere |
 | NVIDIA GeForce RTX 3060 Laptop GPU† | 12 GB | Ampere |
-| NVIDIA GeForce RTX 3060 Laptop GPU† | 6 GB | Ampere |
+| NVIDIA GeForce RTX 3060 Laptop GPU | 6 GB | Ampere |
 | NVIDIA GeForce RTX 3050† | 8 GB | Ampere |
 | NVIDIA GeForce RTX 3050 | 6 GB | Ampere |
 | NVIDIA GeForce RTX 2080 Ti | 11 GB | Turing |
-| NVIDIA GeForce RTX 2080† | 8 GB | Turing |
+| NVIDIA GeForce RTX 2080 | 8 GB | Turing |
 | NVIDIA GeForce RTX 2070 SUPER | 8 GB | Turing |
 | NVIDIA GeForce RTX 2070 | 8 GB | Turing |
 | NVIDIA GeForce RTX 2060 SUPER | 8 GB | Turing |
@@ -61,7 +62,7 @@ For an unlisted memory size of a listed GPU model, the program first tries that 
 | NVIDIA GeForce GTX 1080 | 8 GB | Pascal |
 | NVIDIA GeForce GTX 1070 Ti | 8 GB | Pascal |
 | NVIDIA GeForce GTX 1070 | 8 GB | Pascal |
-| NVIDIA GeForce GTX 1060 6GB† | 6 GB | Pascal |
+| NVIDIA GeForce GTX 1060 6GB | 6 GB | Pascal |
 | NVIDIA GeForce GTX 1060 3GB | 3 GB | Pascal |
 | NVIDIA TITAN RTX | 24 GB | Turing |
 | NVIDIA TITAN V† | 12 GB | Volta |

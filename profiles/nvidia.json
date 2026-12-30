@@ -92,6 +92,8 @@
       "name": "NVIDIA GeForce GTX 1080 Ti",
       "architecture": "pascal",
       "memory_gib": 11,
+      "l2_bytes": 2883584,
+      "multiprocessors": 28,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -121,17 +123,17 @@
           "implementation": "packed",
           "length": 131072,
           "outer": 256,
-          "chunk": 2,
+          "chunk": 4,
           "root_bits": 64,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
         "20": {
           "implementation": "packed",
-          "length": 262144,
+          "length": 131072,
           "outer": 256,
-          "chunk": 2,
+          "chunk": 4,
           "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 2,
@@ -139,12 +141,12 @@
         },
         "21": {
           "implementation": "packed",
-          "length": 524288,
+          "length": 262144,
           "outer": 256,
-          "chunk": 4,
-          "root_bits": 32,
+          "chunk": 2,
+          "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2,
+          "digit_ratio": 3,
           "matrix_mad": true
         },
         "22": {
@@ -250,6 +252,8 @@
       "name": "NVIDIA GeForce RTX 2060",
       "architecture": "turing",
       "memory_gib": 12,
+      "l2_bytes": 3145728,
+      "multiprocessors": 34,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -287,9 +291,9 @@
           "implementation": "packed",
           "length": 65536,
           "outer": 64,
-          "chunk": 4,
-          "inner_blocks": 2,
-          "root_bits": 64,
+          "chunk": 8,
+          "inner_blocks": 1,
+          "root_bits": 32,
           "digit_ratio": 3,
           "matrix_mad": false,
           "inline_converter": false
@@ -297,23 +301,23 @@
         "20": {
           "implementation": "packed",
           "length": 131072,
-          "outer": 64,
-          "chunk": 16,
-          "inner_blocks": 1,
-          "root_bits": 64,
-          "digit_ratio": 3,
-          "matrix_mad": false,
+          "outer": 256,
+          "chunk": 4,
+          "inner_blocks": 2,
+          "root_bits": 32,
+          "digit_ratio": 2,
+          "matrix_mad": true,
           "inline_converter": false
         },
         "21": {
           "implementation": "packed",
-          "length": 262144,
-          "outer": 256,
-          "chunk": 2,
+          "length": 131072,
+          "outer": 64,
+          "chunk": 16,
           "inner_blocks": 1,
           "root_bits": 32,
-          "digit_ratio": 3,
-          "matrix_mad": false,
+          "digit_ratio": 4,
+          "matrix_mad": true,
           "inline_converter": false
         },
         "22": {
@@ -335,7 +339,7 @@
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 2,
-          "matrix_mad": true
+          "matrix_mad": false
         }
       }
     },
@@ -343,6 +347,8 @@
       "name": "NVIDIA GeForce RTX 2060",
       "architecture": "turing",
       "memory_gib": 6,
+      "l2_bytes": 3145728,
+      "multiprocessors": 30,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -400,9 +406,9 @@
         },
         "21": {
           "implementation": "packed",
-          "length": 262144,
-          "outer": 256,
-          "chunk": 2,
+          "length": 131072,
+          "outer": 64,
+          "chunk": 4,
           "inner_blocks": 1,
           "root_bits": 32,
           "digit_ratio": 3,
@@ -436,6 +442,8 @@
       "name": "NVIDIA GeForce RTX 2080 Ti",
       "architecture": "turing",
       "memory_gib": 11,
+      "l2_bytes": 5767168,
+      "multiprocessors": 68,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -449,11 +457,11 @@
         },
         "17": {
           "implementation": "packed",
-          "length": 65536,
+          "length": 32768,
           "outer": 64,
           "chunk": 8,
           "root_bits": 32,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
@@ -491,11 +499,11 @@
           "implementation": "packed",
           "length": 131072,
           "outer": 64,
-          "chunk": 8,
+          "chunk": 16,
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 3,
-          "matrix_mad": true
+          "matrix_mad": false
         },
         "22": {
           "implementation": "packed",
@@ -522,6 +530,101 @@
       "name": "NVIDIA GeForce RTX 3060",
       "architecture": "ampere",
       "memory_gib": 12,
+      "l2_bytes": 2359296,
+      "multiprocessors": 28,
+      "projects": {
+        "16": {
+          "implementation": "packed",
+          "length": 16384,
+          "outer": 16,
+          "chunk": 8,
+          "root_bits": 64,
+          "inner_blocks": 1,
+          "digit_ratio": 2,
+          "matrix_mad": true
+        },
+        "17": {
+          "implementation": "packed",
+          "length": 32768,
+          "outer": 64,
+          "chunk": 8,
+          "inner_blocks": 1,
+          "root_bits": 32,
+          "digit_ratio": 2,
+          "matrix_mad": true,
+          "inline_converter": false
+        },
+        "18": {
+          "implementation": "packed",
+          "length": 65536,
+          "outer": 64,
+          "chunk": 8,
+          "inner_blocks": 1,
+          "root_bits": 32,
+          "digit_ratio": 2,
+          "matrix_mad": true,
+          "inline_converter": false
+        },
+        "19": {
+          "implementation": "packed",
+          "length": 65536,
+          "outer": 64,
+          "chunk": 8,
+          "inner_blocks": 1,
+          "root_bits": 32,
+          "digit_ratio": 3,
+          "matrix_mad": true,
+          "inline_converter": false
+        },
+        "20": {
+          "implementation": "packed",
+          "length": 131072,
+          "outer": 64,
+          "chunk": 8,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 2,
+          "matrix_mad": true
+        },
+        "21": {
+          "implementation": "packed",
+          "length": 131072,
+          "outer": 64,
+          "chunk": 8,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 3,
+          "matrix_mad": true
+        },
+        "22": {
+          "implementation": "packed",
+          "length": 262144,
+          "outer": 256,
+          "chunk": 4,
+          "inner_blocks": 1,
+          "root_bits": 32,
+          "digit_ratio": 4,
+          "matrix_mad": true,
+          "inline_converter": false
+        },
+        "23": {
+          "implementation": "packed",
+          "length": 1048576,
+          "outer": 256,
+          "chunk": 4,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 2,
+          "matrix_mad": true
+        }
+      }
+    },
+    {
+      "name": "NVIDIA GeForce RTX 3060",
+      "architecture": "ampere",
+      "memory_gib": 8,
+      "l2_bytes": 1572864,
+      "multiprocessors": 28,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -613,6 +716,8 @@
       "name": "NVIDIA GeForce RTX 3070",
       "architecture": "ampere",
       "memory_gib": 8,
+      "l2_bytes": 4194304,
+      "multiprocessors": 46,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -649,7 +754,7 @@
           "implementation": "packed",
           "length": 65536,
           "outer": 64,
-          "chunk": 4,
+          "chunk": 8,
           "inner_blocks": 2,
           "root_bits": 32,
           "digit_ratio": 3,
@@ -702,6 +807,8 @@
       "name": "NVIDIA GeForce RTX 3070 Laptop GPU",
       "architecture": "ampere",
       "memory_gib": 8,
+      "l2_bytes": 4194304,
+      "multiprocessors": 40,
       "projects": {
         "16": {
           "chunk": 8,
@@ -748,36 +855,36 @@
           "root_bits": 32
         },
         "20": {
-          "chunk": 4,
-          "digit_ratio": 2,
-          "implementation": "packed",
-          "inline_converter": false,
-          "inner_blocks": 1,
-          "length": 131072,
-          "matrix_mad": true,
-          "outer": 64,
-          "root_bits": 32
-        },
-        "21": {
-          "chunk": 4,
-          "digit_ratio": 3,
-          "implementation": "packed",
-          "inline_converter": false,
-          "inner_blocks": 1,
-          "length": 131072,
-          "matrix_mad": true,
-          "outer": 64,
-          "root_bits": 32
-        },
-        "22": {
           "chunk": 8,
           "digit_ratio": 3,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 1,
-          "length": 262144,
+          "length": 131072,
           "matrix_mad": true,
           "outer": 64,
+          "root_bits": 64
+        },
+        "21": {
+          "chunk": 8,
+          "digit_ratio": 3,
+          "implementation": "packed",
+          "inline_converter": false,
+          "inner_blocks": 1,
+          "length": 131072,
+          "matrix_mad": true,
+          "outer": 64,
+          "root_bits": 64
+        },
+        "22": {
+          "chunk": 4,
+          "digit_ratio": 4,
+          "implementation": "packed",
+          "inline_converter": false,
+          "inner_blocks": 1,
+          "length": 262144,
+          "matrix_mad": true,
+          "outer": 256,
           "root_bits": 32
         },
         "23": {
@@ -796,6 +903,8 @@
       "name": "NVIDIA GeForce RTX 3080",
       "architecture": "ampere",
       "memory_gib": 10,
+      "l2_bytes": 5242880,
+      "multiprocessors": 68,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -889,6 +998,8 @@
       "name": "NVIDIA GeForce RTX 3090",
       "architecture": "ampere",
       "memory_gib": 24,
+      "l2_bytes": 6291456,
+      "multiprocessors": 82,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -982,6 +1093,8 @@
       "name": "NVIDIA GeForce RTX 4060 Ti",
       "architecture": "ada",
       "memory_gib": 16,
+      "l2_bytes": 33554432,
+      "multiprocessors": 34,
       "projects": {
         "16": {
           "chunk": 8,
@@ -1043,7 +1156,7 @@
           "length": 131072,
           "outer": 64,
           "chunk": 8,
-          "root_bits": 32,
+          "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 3,
           "matrix_mad": true
@@ -1074,6 +1187,8 @@
       "name": "NVIDIA GeForce RTX 4070",
       "architecture": "ada",
       "memory_gib": 12,
+      "l2_bytes": 37748736,
+      "multiprocessors": 46,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -1110,7 +1225,7 @@
           "outer": 64,
           "chunk": 8,
           "inner_blocks": 1,
-          "root_bits": 32,
+          "root_bits": 64,
           "digit_ratio": 3,
           "matrix_mad": true,
           "inline_converter": false
@@ -1140,8 +1255,8 @@
         "22": {
           "implementation": "packed",
           "length": 262144,
-          "outer": 64,
-          "chunk": 8,
+          "outer": 256,
+          "chunk": 4,
           "inner_blocks": 1,
           "root_bits": 64,
           "digit_ratio": 4,
@@ -1164,6 +1279,8 @@
       "name": "NVIDIA GeForce RTX 4090",
       "architecture": "ada",
       "memory_gib": 24,
+      "l2_bytes": 75497472,
+      "multiprocessors": 128,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -1178,13 +1295,13 @@
         },
         "17": {
           "implementation": "packed",
-          "length": 65536,
+          "length": 32768,
           "outer": 64,
           "chunk": 4,
           "inner_blocks": 1,
           "root_bits": 64,
           "digit_ratio": 2,
-          "matrix_mad": false,
+          "matrix_mad": true,
           "inline_converter": false
         },
         "18": {
@@ -1202,9 +1319,9 @@
           "implementation": "packed",
           "length": 65536,
           "outer": 64,
-          "chunk": 4,
-          "inner_blocks": 2,
-          "root_bits": 32,
+          "chunk": 8,
+          "inner_blocks": 1,
+          "root_bits": 64,
           "digit_ratio": 3,
           "matrix_mad": true,
           "inline_converter": false
@@ -1234,11 +1351,11 @@
         "22": {
           "implementation": "packed",
           "length": 262144,
-          "outer": 64,
-          "chunk": 8,
+          "outer": 256,
+          "chunk": 4,
           "inner_blocks": 1,
-          "root_bits": 32,
-          "digit_ratio": 3,
+          "root_bits": 64,
+          "digit_ratio": 4,
           "matrix_mad": true,
           "inline_converter": false
         },
@@ -1258,6 +1375,8 @@
       "name": "NVIDIA GeForce RTX 5070",
       "architecture": "blackwell",
       "memory_gib": 12,
+      "l2_bytes": 50331648,
+      "multiprocessors": 48,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -1294,7 +1413,7 @@
           "length": 65536,
           "outer": 64,
           "chunk": 8,
-          "root_bits": 32,
+          "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 3,
           "matrix_mad": true
@@ -1303,10 +1422,10 @@
           "implementation": "packed",
           "length": 131072,
           "outer": 64,
-          "chunk": 4,
+          "chunk": 8,
           "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2,
+          "digit_ratio": 3,
           "matrix_mad": true
         },
         "21": {
@@ -1345,6 +1464,8 @@
       "name": "NVIDIA GeForce RTX 5080",
       "architecture": "blackwell",
       "memory_gib": 16,
+      "l2_bytes": 67108864,
+      "multiprocessors": 84,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -1393,7 +1514,7 @@
           "length": 131072,
           "outer": 64,
           "chunk": 8,
-          "root_bits": 32,
+          "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 2,
           "matrix_mad": true
@@ -1434,6 +1555,8 @@
       "name": "NVIDIA GeForce RTX 5090",
       "architecture": "blackwell",
       "memory_gib": 32,
+      "l2_bytes": 100663296,
+      "multiprocessors": 170,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -1786,6 +1909,8 @@
       "name": "NVIDIA GeForce RTX 4060",
       "architecture": "ada",
       "memory_gib": 8,
+      "l2_bytes": 25165824,
+      "multiprocessors": 24,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -1873,6 +1998,8 @@
       "name": "NVIDIA GeForce GTX 1070",
       "architecture": "pascal",
       "memory_gib": 8,
+      "l2_bytes": 2097152,
+      "multiprocessors": 15,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -1885,8 +2012,14 @@
           "matrix_mad": true
         },
         "17": {
-          "implementation": "three-prime",
-          "root_bits": 32
+          "implementation": "packed",
+          "length": 32768,
+          "outer": 64,
+          "chunk": 16,
+          "inner_blocks": 2,
+          "root_bits": 32,
+          "digit_ratio": 2,
+          "matrix_mad": true
         },
         "18": {
           "implementation": "packed",
@@ -1894,7 +2027,7 @@
           "outer": 64,
           "chunk": 4,
           "root_bits": 64,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
@@ -1920,12 +2053,12 @@
         },
         "21": {
           "implementation": "packed",
-          "length": 524288,
+          "length": 262144,
           "outer": 256,
           "chunk": 2,
-          "root_bits": 32,
+          "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2,
+          "digit_ratio": 3,
           "matrix_mad": true
         },
         "22": {
@@ -1944,7 +2077,7 @@
           "outer": 1024,
           "chunk": 1,
           "root_bits": 64,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         }
@@ -1954,6 +2087,8 @@
       "name": "NVIDIA GeForce RTX 3060 Ti",
       "architecture": "ampere",
       "memory_gib": 8,
+      "l2_bytes": 3145728,
+      "multiprocessors": 38,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -2039,6 +2174,8 @@
       "name": "NVIDIA GeForce GTX 1660 Ti",
       "architecture": "turing",
       "memory_gib": 6,
+      "l2_bytes": 1572864,
+      "multiprocessors": 24,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -2053,29 +2190,29 @@
         "17": {
           "implementation": "packed",
           "length": 32768,
-          "outer": 16,
+          "outer": 64,
           "chunk": 8,
           "root_bits": 32,
           "inner_blocks": 1,
-          "digit_ratio": 2,
-          "matrix_mad": true
+          "digit_ratio": 3,
+          "matrix_mad": false
         },
         "18": {
           "implementation": "packed",
           "length": 65536,
           "outer": 64,
-          "chunk": 4,
+          "chunk": 8,
           "root_bits": 32,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
-          "matrix_mad": true
+          "matrix_mad": false
         },
         "19": {
           "implementation": "packed",
           "length": 65536,
           "outer": 64,
-          "chunk": 4,
-          "root_bits": 64,
+          "chunk": 8,
+          "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 3,
           "matrix_mad": true
@@ -2092,22 +2229,22 @@
         },
         "21": {
           "implementation": "packed",
-          "length": 262144,
-          "outer": 64,
-          "chunk": 8,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2,
-          "matrix_mad": true
-        },
-        "22": {
-          "implementation": "packed",
-          "length": 262144,
+          "length": 131072,
           "outer": 64,
           "chunk": 8,
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 3,
+          "matrix_mad": true
+        },
+        "22": {
+          "implementation": "packed",
+          "length": 262144,
+          "outer": 256,
+          "chunk": 4,
+          "root_bits": 32,
+          "inner_blocks": 2,
+          "digit_ratio": 4,
           "matrix_mad": true
         },
         "23": {
@@ -2126,6 +2263,8 @@
       "name": "NVIDIA GeForce RTX 4080 SUPER",
       "architecture": "ada",
       "memory_gib": 16,
+      "l2_bytes": 67108864,
+      "multiprocessors": 80,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -2292,6 +2431,8 @@
       "name": "NVIDIA GeForce RTX 3080 Ti",
       "architecture": "ampere",
       "memory_gib": 12,
+      "l2_bytes": 6291456,
+      "multiprocessors": 80,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -2347,20 +2488,20 @@
           "implementation": "packed",
           "length": 131072,
           "outer": 64,
-          "chunk": 4,
+          "chunk": 8,
           "root_bits": 32,
           "inner_blocks": 1,
-          "digit_ratio": 3,
+          "digit_ratio": 4,
           "matrix_mad": true
         },
         "22": {
           "implementation": "packed",
           "length": 262144,
-          "outer": 64,
+          "outer": 256,
           "chunk": 4,
-          "root_bits": 64,
+          "root_bits": 32,
           "inner_blocks": 1,
-          "digit_ratio": 3,
+          "digit_ratio": 4,
           "matrix_mad": true
         },
         "23": {
@@ -2379,6 +2520,8 @@
       "name": "NVIDIA GeForce RTX 3070 Ti",
       "architecture": "ampere",
       "memory_gib": 8,
+      "l2_bytes": 4194304,
+      "multiprocessors": 48,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -2395,9 +2538,10 @@
           "length": 32768,
           "outer": 64,
           "chunk": 8,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2
+          "root_bits": 64,
+          "inner_blocks": 2,
+          "digit_ratio": 2,
+          "matrix_mad": true
         },
         "18": {
           "implementation": "packed",
@@ -2442,11 +2586,11 @@
         "22": {
           "implementation": "packed",
           "length": 262144,
-          "outer": 64,
+          "outer": 256,
           "chunk": 4,
-          "root_bits": 64,
+          "root_bits": 32,
           "inner_blocks": 1,
-          "digit_ratio": 3,
+          "digit_ratio": 4,
           "matrix_mad": true
         },
         "23": {
@@ -2465,6 +2609,8 @@
       "name": "NVIDIA GeForce RTX 4060 Ti",
       "architecture": "ada",
       "memory_gib": 8,
+      "l2_bytes": 33554432,
+      "multiprocessors": 34,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -2491,9 +2637,10 @@
           "length": 65536,
           "outer": 64,
           "chunk": 4,
-          "root_bits": 32,
+          "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2
+          "digit_ratio": 2,
+          "matrix_mad": true
         },
         "19": {
           "implementation": "packed",
@@ -2509,7 +2656,7 @@
           "implementation": "packed",
           "length": 131072,
           "outer": 64,
-          "chunk": 4,
+          "chunk": 16,
           "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 2,
@@ -2517,12 +2664,12 @@
         },
         "21": {
           "implementation": "packed",
-          "length": 262144,
+          "length": 131072,
           "outer": 64,
           "chunk": 8,
-          "root_bits": 32,
+          "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2,
+          "digit_ratio": 3,
           "matrix_mad": true
         },
         "22": {
@@ -2722,6 +2869,8 @@
       "name": "NVIDIA GeForce RTX 4080",
       "architecture": "ada",
       "memory_gib": 16,
+      "l2_bytes": 67108864,
+      "multiprocessors": 76,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -2808,6 +2957,8 @@
       "name": "NVIDIA GeForce GTX 1070 Ti",
       "architecture": "pascal",
       "memory_gib": 8,
+      "l2_bytes": 2097152,
+      "multiprocessors": 19,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -2820,8 +2971,14 @@
           "matrix_mad": true
         },
         "17": {
-          "implementation": "three-prime",
-          "root_bits": 32
+          "implementation": "packed",
+          "length": 65536,
+          "outer": 64,
+          "chunk": 4,
+          "inner_blocks": 1,
+          "root_bits": 32,
+          "digit_ratio": 2,
+          "matrix_mad": true
         },
         "18": {
           "implementation": "packed",
@@ -2855,12 +3012,12 @@
         },
         "21": {
           "implementation": "packed",
-          "length": 524288,
+          "length": 262144,
           "outer": 256,
           "chunk": 2,
-          "root_bits": 32,
+          "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2,
+          "digit_ratio": 3,
           "matrix_mad": true
         },
         "22": {
@@ -2879,7 +3036,7 @@
           "outer": 1024,
           "chunk": 1,
           "root_bits": 64,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         }
@@ -2889,6 +3046,8 @@
       "name": "NVIDIA GeForce RTX 2070 SUPER",
       "architecture": "turing",
       "memory_gib": 8,
+      "l2_bytes": 4194304,
+      "multiprocessors": 40,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -2933,10 +3092,10 @@
         "20": {
           "implementation": "packed",
           "length": 131072,
-          "outer": 64,
+          "outer": 256,
           "chunk": 4,
-          "root_bits": 64,
-          "inner_blocks": 1,
+          "root_bits": 32,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
@@ -2944,20 +3103,20 @@
           "implementation": "packed",
           "length": 131072,
           "outer": 64,
-          "chunk": 4,
+          "chunk": 16,
           "root_bits": 32,
-          "inner_blocks": 2,
+          "inner_blocks": 1,
           "digit_ratio": 3,
           "matrix_mad": true
         },
         "22": {
           "implementation": "packed",
           "length": 262144,
-          "outer": 64,
-          "chunk": 2,
+          "outer": 256,
+          "chunk": 4,
           "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 3,
+          "inner_blocks": 2,
+          "digit_ratio": 4,
           "matrix_mad": true
         },
         "23": {
@@ -2976,6 +3135,8 @@
       "name": "NVIDIA GeForce RTX 2070",
       "architecture": "turing",
       "memory_gib": 8,
+      "l2_bytes": 4194304,
+      "multiprocessors": 36,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -2991,10 +3152,10 @@
           "implementation": "packed",
           "length": 32768,
           "outer": 64,
-          "chunk": 4,
-          "root_bits": 32,
+          "chunk": 8,
+          "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2,
+          "digit_ratio": 3,
           "matrix_mad": true
         },
         "18": {
@@ -3020,18 +3181,18 @@
         "20": {
           "implementation": "packed",
           "length": 131072,
-          "outer": 64,
+          "outer": 256,
           "chunk": 4,
           "root_bits": 32,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
         "21": {
           "implementation": "packed",
-          "length": 262144,
-          "outer": 256,
-          "chunk": 2,
+          "length": 131072,
+          "outer": 64,
+          "chunk": 16,
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 3,
@@ -3148,6 +3309,8 @@
       "name": "NVIDIA GeForce GTX 1660 SUPER",
       "architecture": "turing",
       "memory_gib": 6,
+      "l2_bytes": 1572864,
+      "multiprocessors": 22,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -3192,31 +3355,31 @@
         "20": {
           "implementation": "packed",
           "length": 131072,
-          "outer": 64,
-          "chunk": 8,
+          "outer": 256,
+          "chunk": 4,
           "root_bits": 32,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
         "21": {
           "implementation": "packed",
-          "length": 262144,
-          "outer": 64,
-          "chunk": 8,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2,
-          "matrix_mad": true
-        },
-        "22": {
-          "implementation": "packed",
-          "length": 262144,
+          "length": 131072,
           "outer": 64,
           "chunk": 8,
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 3,
+          "matrix_mad": true
+        },
+        "22": {
+          "implementation": "packed",
+          "length": 262144,
+          "outer": 256,
+          "chunk": 4,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 4,
           "matrix_mad": true
         },
         "23": {
@@ -3478,6 +3641,8 @@
       "name": "NVIDIA GeForce RTX 4070 Ti",
       "architecture": "ada",
       "memory_gib": 12,
+      "l2_bytes": 50331648,
+      "multiprocessors": 60,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -3539,11 +3704,11 @@
         "22": {
           "implementation": "packed",
           "length": 262144,
-          "outer": 64,
-          "chunk": 8,
-          "root_bits": 32,
+          "outer": 256,
+          "chunk": 4,
+          "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 3,
+          "digit_ratio": 4,
           "matrix_mad": true
         },
         "23": {
@@ -3653,6 +3818,8 @@
       "name": "NVIDIA GeForce RTX 5070 Ti",
       "architecture": "blackwell",
       "memory_gib": 16,
+      "l2_bytes": 50331648,
+      "multiprocessors": 70,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -3673,7 +3840,7 @@
           "length": 32768,
           "matrix_mad": true,
           "outer": 64,
-          "root_bits": 32
+          "root_bits": 64
         },
         "18": {
           "implementation": "packed",
@@ -3704,8 +3871,8 @@
           "inner_blocks": 1,
           "length": 131072,
           "matrix_mad": true,
-          "outer": 64,
-          "root_bits": 64
+          "outer": 256,
+          "root_bits": 32
         },
         "21": {
           "chunk": 8,
@@ -3745,6 +3912,8 @@
       "name": "NVIDIA GeForce RTX 5060",
       "architecture": "blackwell",
       "memory_gib": 8,
+      "l2_bytes": 25165824,
+      "multiprocessors": 30,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -3757,7 +3926,7 @@
           "matrix_mad": true
         },
         "17": {
-          "chunk": 4,
+          "chunk": 8,
           "digit_ratio": 2,
           "implementation": "packed",
           "inline_converter": false,
@@ -3765,14 +3934,14 @@
           "length": 32768,
           "matrix_mad": true,
           "outer": 64,
-          "root_bits": 32
+          "root_bits": 64
         },
         "18": {
           "implementation": "packed",
           "length": 65536,
           "outer": 64,
-          "chunk": 4,
-          "root_bits": 32,
+          "chunk": 8,
+          "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 2,
           "matrix_mad": true
@@ -3803,8 +3972,8 @@
           "implementation": "packed",
           "length": 131072,
           "outer": 64,
-          "chunk": 8,
-          "root_bits": 32,
+          "chunk": 16,
+          "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 3,
           "matrix_mad": true
@@ -3835,6 +4004,8 @@
       "name": "NVIDIA GeForce RTX 5060 Ti",
       "architecture": "blackwell",
       "memory_gib": 16,
+      "l2_bytes": 33554432,
+      "multiprocessors": 36,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -3926,10 +4097,18 @@
       "name": "NVIDIA GeForce GTX 1080",
       "architecture": "pascal",
       "memory_gib": 8,
+      "l2_bytes": 2097152,
+      "multiprocessors": 20,
       "projects": {
         "17": {
-          "implementation": "three-prime",
-          "root_bits": 32
+          "implementation": "packed",
+          "length": 65536,
+          "outer": 64,
+          "chunk": 4,
+          "inner_blocks": 1,
+          "root_bits": 32,
+          "digit_ratio": 2,
+          "matrix_mad": true
         },
         "18": {
           "implementation": "packed",
@@ -3945,37 +4124,37 @@
           "implementation": "packed",
           "length": 131072,
           "outer": 256,
-          "chunk": 2,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2,
-          "matrix_mad": true
-        },
-        "20": {
-          "implementation": "packed",
-          "length": 262144,
-          "outer": 256,
-          "chunk": 2,
-          "root_bits": 64,
-          "inner_blocks": 1,
-          "digit_ratio": 2,
-          "matrix_mad": true
-        },
-        "21": {
-          "implementation": "packed",
-          "length": 524288,
-          "outer": 256,
           "chunk": 4,
           "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 2,
           "matrix_mad": true
         },
+        "20": {
+          "implementation": "packed",
+          "length": 131072,
+          "outer": 256,
+          "chunk": 4,
+          "root_bits": 64,
+          "inner_blocks": 2,
+          "digit_ratio": 2,
+          "matrix_mad": true
+        },
+        "21": {
+          "implementation": "packed",
+          "length": 262144,
+          "outer": 256,
+          "chunk": 2,
+          "root_bits": 64,
+          "inner_blocks": 1,
+          "digit_ratio": 3,
+          "matrix_mad": true
+        },
         "22": {
           "implementation": "packed",
           "length": 1048576,
           "outer": 256,
-          "chunk": 2,
+          "chunk": 4,
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 2,
@@ -4007,6 +4186,8 @@
       "name": "NVIDIA GeForce GTX 1660",
       "architecture": "turing",
       "memory_gib": 6,
+      "l2_bytes": 1572864,
+      "multiprocessors": 22,
       "projects": {
         "17": {
           "implementation": "packed",
@@ -4062,14 +4243,14 @@
           "root_bits": 32
         },
         "21": {
-          "chunk": 2,
-          "digit_ratio": 3,
+          "chunk": 4,
+          "digit_ratio": 4,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 1,
-          "length": 262144,
+          "length": 131072,
           "matrix_mad": false,
-          "outer": 256,
+          "outer": 64,
           "root_bits": 32
         },
         "22": {
@@ -4265,6 +4446,8 @@
       "name": "NVIDIA GeForce RTX 2060 SUPER",
       "architecture": "turing",
       "memory_gib": 8,
+      "l2_bytes": 4194304,
+      "multiprocessors": 34,
       "projects": {
         "17": {
           "implementation": "packed",
@@ -4354,6 +4537,8 @@
       "name": "NVIDIA GeForce RTX 3050",
       "architecture": "ampere",
       "memory_gib": 6,
+      "l2_bytes": 1572864,
+      "multiprocessors": 18,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -4445,6 +4630,8 @@
       "name": "NVIDIA GeForce GTX 1650",
       "architecture": "turing",
       "memory_gib": 4,
+      "l2_bytes": 1048576,
+      "multiprocessors": 14,
       "projects": {
         "17": {
           "implementation": "packed",
@@ -4459,10 +4646,10 @@
         "20": {
           "implementation": "packed",
           "length": 131072,
-          "outer": 64,
-          "chunk": 8,
+          "outer": 256,
+          "chunk": 4,
           "root_bits": 32,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
@@ -4500,14 +4687,14 @@
           "root_bits": 32
         },
         "21": {
-          "chunk": 2,
+          "chunk": 4,
           "digit_ratio": 3,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 1,
-          "length": 262144,
-          "matrix_mad": false,
-          "outer": 256,
+          "length": 131072,
+          "matrix_mad": true,
+          "outer": 64,
           "root_bits": 32
         },
         "22": {
@@ -4902,16 +5089,18 @@
       "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
       "architecture": "ampere",
       "memory_gib": 6,
+      "l2_bytes": 3145728,
+      "multiprocessors": 30,
       "projects": {
         "16": {
           "implementation": "packed",
-          "length": 32768,
-          "outer": 64,
-          "chunk": 4,
+          "length": 16384,
+          "outer": 16,
+          "chunk": 8,
           "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 2,
-          "matrix_mad": true
+          "matrix_mad": false
         },
         "21": {
           "implementation": "packed",
@@ -4967,21 +5156,21 @@
           "root_bits": 32
         },
         "20": {
-          "chunk": 16,
-          "digit_ratio": 3,
+          "chunk": 8,
+          "digit_ratio": 2,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 1,
           "length": 131072,
-          "matrix_mad": false,
+          "matrix_mad": true,
           "outer": 64,
-          "root_bits": 64
+          "root_bits": 32
         },
         "23": {
           "implementation": "packed",
           "length": 1048576,
           "outer": 256,
-          "chunk": 2,
+          "chunk": 4,
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 2
@@ -5082,12 +5271,14 @@
       "name": "NVIDIA GeForce RTX 2080",
       "architecture": "turing",
       "memory_gib": 8,
+      "l2_bytes": 4194304,
+      "multiprocessors": 46,
       "projects": {
         "16": {
           "implementation": "packed",
-          "length": 32768,
-          "outer": 64,
-          "chunk": 4,
+          "length": 16384,
+          "outer": 16,
+          "chunk": 8,
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 2,
@@ -5113,18 +5304,18 @@
           "matrix_mad": true
         },
         "17": {
-          "chunk": 4,
+          "chunk": 8,
           "digit_ratio": 2,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 1,
-          "length": 65536,
-          "matrix_mad": false,
+          "length": 32768,
+          "matrix_mad": true,
           "outer": 64,
-          "root_bits": 32
+          "root_bits": 64
         },
         "18": {
-          "chunk": 4,
+          "chunk": 8,
           "digit_ratio": 2,
           "implementation": "packed",
           "inline_converter": false,
@@ -5135,24 +5326,24 @@
           "root_bits": 32
         },
         "21": {
-          "chunk": 2,
+          "chunk": 16,
           "digit_ratio": 3,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 1,
-          "length": 262144,
-          "matrix_mad": false,
-          "outer": 256,
+          "length": 131072,
+          "matrix_mad": true,
+          "outer": 64,
           "root_bits": 32
         },
         "22": {
-          "chunk": 4,
+          "chunk": 2,
           "digit_ratio": 4,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 2,
           "length": 262144,
-          "matrix_mad": false,
+          "matrix_mad": true,
           "outer": 256,
           "root_bits": 32
         },
@@ -5436,6 +5627,8 @@
       "name": "NVIDIA GeForce RTX 5060 Ti",
       "architecture": "blackwell",
       "memory_gib": 8,
+      "l2_bytes": 33554432,
+      "multiprocessors": 36,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -5461,8 +5654,8 @@
           "implementation": "packed",
           "length": 131072,
           "outer": 64,
-          "chunk": 8,
-          "root_bits": 32,
+          "chunk": 16,
+          "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 3,
           "matrix_mad": true
@@ -6780,12 +6973,14 @@
       "name": "NVIDIA GeForce RTX 5090 D",
       "architecture": "blackwell",
       "memory_gib": 32,
+      "l2_bytes": 100663296,
+      "multiprocessors": 170,
       "projects": {
         "18": {
           "implementation": "packed",
           "length": 65536,
           "outer": 64,
-          "chunk": 4,
+          "chunk": 8,
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 2,
@@ -7325,6 +7520,8 @@
       "name": "NVIDIA GeForce RTX 3090 Ti",
       "architecture": "ampere",
       "memory_gib": 24,
+      "l2_bytes": 6291456,
+      "multiprocessors": 84,
       "projects": {
         "19": {
           "implementation": "packed",
@@ -7947,6 +8144,8 @@
       "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
       "architecture": "ada",
       "memory_gib": 16,
+      "l2_bytes": 50331648,
+      "multiprocessors": 66,
       "projects": {
         "19": {
           "implementation": "packed",
@@ -8304,6 +8503,8 @@
       "name": "NVIDIA GeForce RTX 4070 SUPER",
       "architecture": "ada",
       "memory_gib": 12,
+      "l2_bytes": 50331648,
+      "multiprocessors": 56,
       "projects": {
         "18": {
           "implementation": "packed",
@@ -8318,9 +8519,9 @@
           "implementation": "packed",
           "length": 65536,
           "outer": 64,
-          "chunk": 4,
-          "root_bits": 32,
-          "inner_blocks": 2,
+          "chunk": 8,
+          "root_bits": 64,
+          "inner_blocks": 1,
           "digit_ratio": 3,
           "matrix_mad": true
         },
@@ -8347,26 +8548,26 @@
           "root_bits": 64
         },
         "20": {
-          "chunk": 16,
-          "digit_ratio": 3,
-          "implementation": "packed",
-          "inline_converter": false,
-          "inner_blocks": 1,
-          "length": 131072,
-          "matrix_mad": false,
-          "outer": 64,
-          "root_bits": 64
-        },
-        "21": {
           "chunk": 8,
           "digit_ratio": 2,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 1,
-          "length": 262144,
-          "matrix_mad": false,
+          "length": 131072,
+          "matrix_mad": true,
           "outer": 64,
-          "root_bits": 32
+          "root_bits": 64
+        },
+        "21": {
+          "chunk": 8,
+          "digit_ratio": 3,
+          "implementation": "packed",
+          "inline_converter": false,
+          "inner_blocks": 1,
+          "length": 131072,
+          "matrix_mad": true,
+          "outer": 64,
+          "root_bits": 64
         },
         "22": {
           "chunk": 8,
@@ -8383,10 +8584,11 @@
           "implementation": "packed",
           "length": 1048576,
           "outer": 256,
-          "chunk": 2,
+          "chunk": 4,
           "root_bits": 32,
           "inner_blocks": 1,
-          "digit_ratio": 2
+          "digit_ratio": 2,
+          "matrix_mad": true
         }
       }
     },
@@ -9324,12 +9526,14 @@
       "name": "NVIDIA GeForce GTX 1060 6GB",
       "architecture": "pascal",
       "memory_gib": 6,
+      "l2_bytes": 1572864,
+      "multiprocessors": 10,
       "projects": {
         "16": {
           "implementation": "packed",
-          "length": 32768,
-          "outer": 64,
-          "chunk": 4,
+          "length": 16384,
+          "outer": 16,
+          "chunk": 8,
           "root_bits": 32,
           "inner_blocks": 2,
           "digit_ratio": 2,
@@ -9337,11 +9541,11 @@
         },
         "17": {
           "implementation": "packed",
-          "length": 65536,
+          "length": 32768,
           "outer": 64,
-          "chunk": 4,
+          "chunk": 8,
           "root_bits": 32,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
@@ -9351,7 +9555,7 @@
           "outer": 64,
           "chunk": 4,
           "root_bits": 64,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
@@ -9359,40 +9563,40 @@
           "implementation": "packed",
           "length": 131072,
           "outer": 256,
-          "chunk": 2,
-          "root_bits": 32,
-          "inner_blocks": 1,
+          "chunk": 4,
+          "root_bits": 64,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
         "20": {
           "implementation": "packed",
-          "length": 131072,
+          "length": 262144,
           "outer": 256,
           "chunk": 2,
-          "root_bits": 32,
-          "inner_blocks": 1,
+          "root_bits": 64,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         },
         "21": {
           "implementation": "packed",
-          "length": 524288,
+          "length": 262144,
           "outer": 256,
           "chunk": 2,
-          "root_bits": 32,
+          "root_bits": 64,
           "inner_blocks": 1,
-          "digit_ratio": 2,
+          "digit_ratio": 3,
           "matrix_mad": true
         },
         "22": {
           "implementation": "packed",
-          "length": 1048576,
+          "length": 262144,
           "outer": 256,
-          "chunk": 2,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2,
+          "chunk": 4,
+          "root_bits": 64,
+          "inner_blocks": 2,
+          "digit_ratio": 4,
           "matrix_mad": true
         },
         "23": {
@@ -9401,7 +9605,7 @@
           "outer": 1024,
           "chunk": 1,
           "root_bits": 64,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "digit_ratio": 2,
           "matrix_mad": true
         }
@@ -9411,6 +9615,8 @@
       "name": "NVIDIA GeForce GTX 1060 3GB",
       "architecture": "pascal",
       "memory_gib": 3,
+      "l2_bytes": 1572864,
+      "multiprocessors": 9,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -9425,10 +9631,10 @@
         "17": {
           "implementation": "packed",
           "length": 32768,
-          "outer": 64,
-          "chunk": 16,
-          "inner_blocks": 2,
-          "root_bits": 64,
+          "outer": 16,
+          "chunk": 8,
+          "inner_blocks": 1,
+          "root_bits": 32,
           "digit_ratio": 2,
           "matrix_mad": true
         },
@@ -9448,11 +9654,11 @@
           "digit_ratio": 2,
           "implementation": "packed",
           "inline_converter": false,
-          "inner_blocks": 1,
+          "inner_blocks": 2,
           "length": 131072,
           "matrix_mad": true,
           "outer": 256,
-          "root_bits": 32
+          "root_bits": 64
         },
         "20": {
           "chunk": 2,
@@ -9467,14 +9673,14 @@
         },
         "21": {
           "chunk": 2,
-          "digit_ratio": 2,
+          "digit_ratio": 3,
           "implementation": "packed",
           "inline_converter": false,
           "inner_blocks": 1,
-          "length": 524288,
+          "length": 262144,
           "matrix_mad": true,
           "outer": 256,
-          "root_bits": 32
+          "root_bits": 64
         },
         "22": {
           "chunk": 4,
@@ -9669,6 +9875,8 @@
       "name": "NVIDIA GeForce RTX 3080",
       "architecture": "ampere",
       "memory_gib": 12,
+      "l2_bytes": 6291456,
+      "multiprocessors": 70,
       "projects": {
         "16": {
           "implementation": "packed",
@@ -9715,7 +9923,7 @@
           "length": 131072,
           "outer": 64,
           "chunk": 8,
-          "root_bits": 32,
+          "root_bits": 64,
           "inner_blocks": 1,
           "digit_ratio": 2,
           "matrix_mad": true
@@ -9733,8 +9941,94 @@
         "22": {
           "implementation": "packed",
           "length": 262144,
+          "outer": 256,
+          "chunk": 4,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 4,
+          "matrix_mad": true
+        },
+        "23": {
+          "implementation": "packed",
+          "length": 1048576,
+          "outer": 256,
+          "chunk": 4,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 2,
+          "matrix_mad": false
+        }
+      }
+    },
+    {
+      "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "architecture": "ada",
+      "memory_gib": 8,
+      "l2_bytes": 33554432,
+      "multiprocessors": 36,
+      "projects": {
+        "16": {
+          "implementation": "packed",
+          "length": 16384,
+          "outer": 16,
+          "chunk": 8,
+          "root_bits": 64,
+          "inner_blocks": 1,
+          "digit_ratio": 2
+        },
+        "17": {
+          "implementation": "packed",
+          "length": 32768,
           "outer": 64,
           "chunk": 8,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 2
+        },
+        "18": {
+          "implementation": "packed",
+          "length": 65536,
+          "outer": 64,
+          "chunk": 4,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 2
+        },
+        "19": {
+          "implementation": "packed",
+          "length": 65536,
+          "outer": 64,
+          "chunk": 4,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 3,
+          "matrix_mad": true
+        },
+        "20": {
+          "implementation": "packed",
+          "length": 131072,
+          "outer": 64,
+          "chunk": 8,
+          "root_bits": 32,
+          "inner_blocks": 1,
+          "digit_ratio": 2,
+          "matrix_mad": true
+        },
+        "21": {
+          "implementation": "packed",
+          "length": 131072,
+          "outer": 64,
+          "chunk": 16,
+          "root_bits": 64,
+          "inner_blocks": 1,
+          "digit_ratio": 3,
+          "matrix_mad": true
+        },
+        "22": {
+          "implementation": "packed",
+          "length": 262144,
+          "outer": 64,
+          "chunk": 4,
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 3,
@@ -9744,91 +10038,7 @@
           "implementation": "packed",
           "length": 1048576,
           "outer": 256,
-          "chunk": 2,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2,
-          "matrix_mad": true
-        }
-      }
-    },
-    {
-      "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
-      "architecture": "ada",
-      "memory_gib": 8,
-      "projects": {
-        "16": {
-          "implementation": "packed",
-          "length": 16384,
-          "outer": 16,
-          "chunk": 8,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2
-        },
-        "17": {
-          "implementation": "packed",
-          "length": 32768,
-          "outer": 64,
-          "chunk": 8,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2
-        },
-        "18": {
-          "implementation": "packed",
-          "length": 65536,
-          "outer": 64,
           "chunk": 4,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2
-        },
-        "19": {
-          "implementation": "packed",
-          "length": 65536,
-          "outer": 64,
-          "chunk": 4,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 3,
-          "matrix_mad": true
-        },
-        "20": {
-          "implementation": "packed",
-          "length": 131072,
-          "outer": 64,
-          "chunk": 8,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2,
-          "matrix_mad": true
-        },
-        "21": {
-          "implementation": "packed",
-          "length": 262144,
-          "outer": 64,
-          "chunk": 8,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 2,
-          "matrix_mad": true
-        },
-        "22": {
-          "implementation": "packed",
-          "length": 262144,
-          "outer": 64,
-          "chunk": 4,
-          "root_bits": 32,
-          "inner_blocks": 1,
-          "digit_ratio": 3,
-          "matrix_mad": true
-        },
-        "23": {
-          "implementation": "packed",
-          "length": 1048576,
-          "outer": 1024,
-          "chunk": 1,
           "root_bits": 32,
           "inner_blocks": 1,
           "digit_ratio": 2,
